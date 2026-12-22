@@ -16,6 +16,7 @@ import {
   type UserProfile,
 } from "@sona/shared";
 import { Button } from "../components/Button";
+import { InterviewCard } from "../components/InterviewCard";
 import { theme } from "../lib/theme";
 import { startRecording, type ActiveRecording } from "../lib/recorder";
 import { api } from "../lib/api";
@@ -171,6 +172,7 @@ export default function CalibrateScreen() {
           <Text style={styles.fineprint}>
             Your microphone will turn on. Talk freely. Stop when you feel done.
           </Text>
+          {!isRecalibrate ? <InterviewCard /> : null}
           {!isRecalibrate ? (
             <View style={styles.demoBox}>
               <View>

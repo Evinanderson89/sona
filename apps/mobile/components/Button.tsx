@@ -23,6 +23,9 @@ export function Button({
 
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled: !!isDisabled, busy: !!loading }}
       onPress={isDisabled ? undefined : onPress}
       style={({ pressed, hovered }: any) => [
         styles.button,

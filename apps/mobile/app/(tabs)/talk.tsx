@@ -20,6 +20,7 @@ import {
   type UserProfile,
 } from "@sona/shared";
 import { Button } from "../../components/Button";
+import { InterviewCard } from "../../components/InterviewCard";
 import { theme } from "../../lib/theme";
 import { startRecording, type ActiveRecording } from "../../lib/recorder";
 import { api } from "../../lib/api";
@@ -262,6 +263,7 @@ export default function TalkScreen() {
             Three rounds. The interviewer asks, you speak, you get rated. Each
             follow-up is built from what you just said.
           </Text>
+          <InterviewCard />
           <View style={styles.themeList}>
             {THEMES.map((t) => (
               <Pressable

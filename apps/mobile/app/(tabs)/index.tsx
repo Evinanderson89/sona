@@ -14,6 +14,7 @@ import type {
   UserProfile,
 } from "@sona/shared";
 import { Button } from "../../components/Button";
+import { InterviewCard } from "../../components/InterviewCard";
 import { Thumbnail } from "../../components/Thumbnail";
 import { theme } from "../../lib/theme";
 import { api, type BudgetStatus } from "../../lib/api";
@@ -139,6 +140,8 @@ export default function ProfileScreen() {
           </View>
         </View>
       </View>
+
+      <InterviewCard />
 
       {driftReady ? (
         <Pressable
