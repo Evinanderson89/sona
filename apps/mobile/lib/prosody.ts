@@ -1,5 +1,5 @@
 import { YIN } from "pitchfinder";
-import type { ProsodyMetrics } from "@sona/shared";
+import { median, toStitches, type ProsodyMetrics } from "@sona/shared";
 
 const SAMPLE_INTERVAL_MS = 50;
 const FFT_SIZE = 2048;
@@ -15,11 +15,13 @@ interface Sample {
 export interface ProsodyTracker {
   // The live microphone, so the take can be recorded without a second prompt.
   stream: MediaStream;
-  stop: () => ProsodyMetrics;
+  stop: () => ProsodyMetrics & { stitches: string };
   cancel: () => void;
 }
 
-export async function startProsodyTracker(): Promise<ProsodyTracker> {
+export async function startProsodyTracker(
+  onStitches?: (stitches: string) => void,
+): Promise<ProsodyTracker> {
   const AudioCtor =
     (window as unknown as { AudioContext?: typeof AudioContext }).AudioContext ??
     (window as unknown as { webkitAudioContext?: typeof AudioContext })
@@ -38,6 +40,18 @@ export async function startProsodyTracker(): Promise<ProsodyTracker> {
   const buffer = new Float32Array(analyser.fftSize);
   const samples: Sample[] = [];
   const start = performance.now();
+  // While talking, the middle is set by the first voiced seconds so colours
+  // don't shift on the needle. The finished take uses its true middle.
+  let middle = 0;
+  let shown = 0;
+  const knit = () => {
+    if (!middle) {
+      const voiced = samples.flatMap((s) => (s.pitch === null ? [] : [s.pitch]));
+      if (voiced.length < 30) return "";
+      middle = median(voiced);
+    }
+    return toStitches(samples, middle);
+  };
 
   const timer = setInterval(() => {
     analyser.getFloatTimeDomainData(buffer);
@@ -61,6 +75,11 @@ export async function startProsodyTracker(): Promise<ProsodyTracker> {
       pitch,
       rms,
     });
+    if (onStitches && samples.length % 10 === 0) {
+      const now = knit();
+      if (now.length > shown) onStitches(now);
+      shown = now.length;
+    }
   }, SAMPLE_INTERVAL_MS);
 
   async function teardown() {
@@ -78,7 +97,10 @@ export async function startProsodyTracker(): Promise<ProsodyTracker> {
     stream,
     stop() {
       void teardown();
-      return summarize(samples);
+      return {
+        ...summarize(samples),
+        stitches: toStitches(samples),
+      };
     },
     cancel() {
       void teardown();

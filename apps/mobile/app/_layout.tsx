@@ -8,7 +8,7 @@ import { theme } from "../lib/theme";
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: theme.colors.bg },
@@ -25,7 +25,7 @@ export default function RootLayout() {
         />
         <Stack.Screen
           name="calibrate"
-          options={{ title: "", headerBackVisible: false }}
+          options={{ headerShown: false }}
         />
         <Stack.Screen name="interview/index" options={{ title: "Interviews" }} />
         <Stack.Screen name="interview/new" options={{ title: "Interview" }} />

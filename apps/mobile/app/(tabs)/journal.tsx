@@ -15,6 +15,7 @@ import type {
   UserProfile,
   Breakthrough,
 } from "@sona/shared";
+import { Swatch } from "../../components/Swatch";
 import { theme } from "../../lib/theme";
 import {
   listJournal,
@@ -208,6 +209,7 @@ export default function JournalScreen() {
                   ↳ {e.improvConstraint}
                 </Text>
               ) : null}
+              <Swatch stitches={e.stitches} cols={30} label="This take, knitted" />
               <Text style={styles.entryBody} numberOfLines={3}>
                 "{e.userTranscript}"
               </Text>
@@ -291,11 +293,9 @@ const styles = StyleSheet.create({
     color: theme.colors.inkDim,
   },
   bot: {
-    padding: 16,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
+    paddingVertical: 16,
+    borderTopWidth: 1.5,
+    borderColor: theme.colors.ink,
     gap: 12,
   },
   botHead: {
@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.ink,
     backgroundColor: theme.colors.surfaceAlt,
   },
   chipText: {
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     fontSize: 14,
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.ink,
     borderRadius: theme.radius.sm,
   },
   sendBtn: {
@@ -377,11 +377,9 @@ const styles = StyleSheet.create({
     color: theme.colors.danger,
   },
   summary: {
-    padding: 14,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
+    paddingVertical: 16,
+    borderTopWidth: 1.5,
+    borderColor: theme.colors.ink,
     gap: 8,
   },
   summaryLabel: {
@@ -416,11 +414,9 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.border,
   },
   entry: {
-    padding: 14,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
+    paddingVertical: 16,
+    borderTopWidth: 1.5,
+    borderColor: theme.colors.ink,
     gap: 6,
   },
   entryHead: {

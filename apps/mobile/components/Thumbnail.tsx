@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.78)",
   },
   durationText: {
-    color: theme.colors.ink,
+    color: "#FFFFFF",
     fontSize: 13,
     fontWeight: "700",
     fontFamily: theme.font.label,

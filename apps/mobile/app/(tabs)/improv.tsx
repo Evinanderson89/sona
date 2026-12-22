@@ -64,7 +64,7 @@ export default function ImprovScreen() {
         A playful little challenge. Describe a video while sticking to this.
       </Text>
 
-      <Card style={{ borderColor: theme.colors.accent }}>
+      <Card>
         {loading ? (
           <ActivityIndicator color={theme.colors.accent} />
         ) : prompt ? (

@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   Alert,
   Platform,
@@ -15,12 +15,15 @@ import {
   bestScore,
   countdownLabel,
   daysUntil,
+  knitWord,
   latestAnswer,
   pickDrill,
   type InterviewEvent,
   type InterviewOutcome,
 } from "@sona/shared";
 import { Button } from "../../components/Button";
+import { Fabric, useScreenWidth } from "../../components/Fabric";
+import { Swatch } from "../../components/Swatch";
 import { Comparison, ui } from "../../components/interview";
 import { deleteAudio } from "../../lib/audio";
 import { deleteInterview, getInterview, saveInterview } from "../../lib/storage";
@@ -40,6 +43,14 @@ export default function InterviewScreen() {
     useCallback(() => {
       getInterview(id).then(setEvent);
     }, [id]),
+  );
+
+  const width = useScreenWidth();
+  const cols = width < 640 ? 36 : 60;
+  const date = event?.date;
+  const countdown = useMemo(
+    () => (date ? knitWord(countdownLabel(daysUntil(date, new Date())), cols, "y", "k") : []),
+    [date, cols],
   );
 
   if (event === undefined) return null;
@@ -86,8 +97,10 @@ export default function InterviewScreen() {
 
   return (
     <ScrollView contentContainerStyle={ui.container} keyboardShouldPersistTaps="handled">
+      <View style={{ alignSelf: "center", marginTop: -22 }}>
+        <Fabric rows={countdown} width={width} label={countdownLabel(days)} />
+      </View>
       <View style={{ gap: 6 }}>
-        <Text style={ui.eyebrowAccent}>{countdownLabel(days)}</Text>
         <Text style={ui.title}>{event.role}</Text>
         <Text style={ui.dim}>
           {[event.company, who.label, formatDate(event.date)].filter(Boolean).join(" · ")}
@@ -168,7 +181,8 @@ export default function InterviewScreen() {
                   {best === null ? "Not tried" : `Best ${best}/10`}
                 </Text>
               </View>
-              <Text style={ui.body}>{q.question}</Text>
+              <Text style={ui.heading}>{q.question}</Text>
+              <Swatch stitches={last?.stitches} cols={30} label="Your last answer, knitted" />
               <Text style={ui.small}>
                 {last ? `Next time: ${last.rating.fix}` : q.why}
               </Text>

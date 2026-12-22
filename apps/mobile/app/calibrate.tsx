@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -12,10 +12,12 @@ import {
 import { router, useLocalSearchParams } from "expo-router";
 import {
   computeMetrics,
+  knitWord,
   type SpeechMetrics,
   type UserProfile,
 } from "@sona/shared";
-import { CozyRoom } from "../components/CozyRoom";
+import { Fabric, useScreenWidth } from "../components/Fabric";
+import { LiveKnit } from "../components/LiveKnit";
 import { Button } from "../components/Button";
 import { InterviewCard } from "../components/InterviewCard";
 import { theme } from "../lib/theme";
@@ -34,13 +36,17 @@ export default function CalibrateScreen() {
   const isRecalibrate = params.recalibrate === "1";
 
   const [phase, setPhase] = useState<Phase>("idle");
+  const width = useScreenWidth();
+  const hello = useMemo(() => knitWord("Sona", 34, "k", "d"), []);
   const [transcript, setTranscript] = useState("");
   const [elapsed, setElapsed] = useState(0);
+  const [live, setLive] = useState("");
   const recordingRef = useRef<ActiveRecording | null>(null);
   const recordingMetaRef = useRef<{
     durationSeconds: number;
     pauseSegments: Array<{ startSec: number; endSec: number }>;
     prosody?: import("@sona/shared").ProsodyMetrics;
+    stitches?: string;
   } | null>(null);
 
   useEffect(() => {
@@ -54,7 +60,8 @@ export default function CalibrateScreen() {
 
   async function onStart() {
     try {
-      const rec = await startRecording();
+      setLive("");
+      const rec = await startRecording({ onStitches: setLive });
       recordingRef.current = rec;
       setElapsed(0);
       setPhase("recording");
@@ -74,6 +81,7 @@ export default function CalibrateScreen() {
         durationSeconds: result.durationSeconds,
         pauseSegments: result.pauseSegments,
         prosody: result.prosody,
+        stitches: result.stitches,
       };
       setPhase("review");
     } catch (err) {
@@ -88,7 +96,7 @@ export default function CalibrateScreen() {
     }
     setPhase("submitting");
     try {
-      const meta = recordingMetaRef.current ?? {
+      const meta: NonNullable<typeof recordingMetaRef.current> = recordingMetaRef.current ?? {
         durationSeconds: Math.max(30, transcript.split(/\s+/).length / 2.5),
         pauseSegments: [],
       };
@@ -112,6 +120,7 @@ export default function CalibrateScreen() {
         archetypeDescription: result.archetypeDescription,
         growthEdges: result.growthEdges,
         baseline,
+        stitches: meta.stitches,
         takesSinceCalibration: 0,
         lastCalibratedAt: new Date().toISOString(),
         history: [
@@ -148,18 +157,20 @@ export default function CalibrateScreen() {
       contentContainerStyle={styles.container}
       style={{ backgroundColor: theme.colors.bg }}
     >
-      <CozyRoom />
+      <View style={{ alignSelf: "center", marginTop: 0 }}>
+        <Fabric rows={hello} width={width} label="The name Sona, knitted" />
+      </View>
       <View style={styles.head}>
         <Text style={styles.eyebrow}>
           {isRecalibrate ? "Checking in again" : "Getting to know you"}
         </Text>
         <Text style={styles.title}>
-          {isRecalibrate ? "Listen again." : "Come in, get comfy."}
+          {isRecalibrate ? "Listen again." : "Sona knits your voice."}
         </Text>
         <Text style={styles.lede}>
           {isRecalibrate
             ? "Ten takes in. Let's hear how you sound now."
-            : "Talk for about ninety seconds, no preparing. Sona listens to how you naturally sound, and coaches you from there."}
+            : "Every half second you speak becomes a stitch. Its color is your pitch, and a pause leaves a gap. Speak flat and it comes out plain. Talk for a minute to cast on, and Sona coaches you from there."}
         </Text>
       </View>
 
@@ -192,16 +203,7 @@ export default function CalibrateScreen() {
       ) : null}
 
       {phase === "recording" ? (
-        <View style={styles.recording}>
-          <View style={styles.pulseRing}>
-            <View style={styles.pulseDot} />
-          </View>
-          <Text style={styles.recordingTime}>{formatTime(elapsed)}</Text>
-          <Text style={styles.recordingHint}>
-            Aim for about 60–90 seconds. No rush.
-          </Text>
-          <Button title="Stop recording" variant="danger" onPress={onStop} />
-        </View>
+        <LiveKnit stitches={live} elapsed={elapsed} hint="Watch it grow. About a minute is plenty." onStop={onStop} />
       ) : null}
 
       {phase === "review" || phase === "submitting" ? (
@@ -245,16 +247,10 @@ function baselineFromMetrics(m: SpeechMetrics) {
   };
 }
 
-function formatTime(sec: number) {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return `${m}:${String(s).padStart(2, "0")}`;
-}
-
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 22,
-    paddingTop: 22,
+    paddingTop: 0,
     paddingBottom: 60,
     gap: 24,
     maxWidth: 640,
@@ -292,11 +288,9 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   promptCard: {
-    padding: 20,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
+    paddingVertical: 16,
+    borderTopWidth: 1.5,
+    borderColor: theme.colors.ink,
   },
   promptEyebrow: {
     fontFamily: theme.font.label,
@@ -321,48 +315,12 @@ const styles = StyleSheet.create({
     fontSize: 13,
     textAlign: "center",
   },
-  recording: {
-    padding: 28,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    alignItems: "center",
-    gap: 16,
-  },
-  pulseRing: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: theme.colors.accent,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: theme.colors.accentMuted,
-  },
-  pulseDot: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    backgroundColor: theme.colors.accent,
-  },
-  recordingTime: {
-    fontFamily: theme.font.label,
-    color: theme.colors.ink,
-    fontSize: 38,
-    fontWeight: "700",
-  },
-  recordingHint: {
-    fontFamily: theme.font.body,
-    color: theme.colors.inkDim,
-    fontSize: 13,
-  },
   review: {
     gap: 12,
   },
   textarea: {
     fontFamily: theme.font.body,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.bg,
     color: theme.colors.ink,
     paddingHorizontal: 14,
     paddingVertical: 12,
@@ -370,7 +328,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     minHeight: 160,
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.ink,
     borderRadius: theme.radius.sm,
     textAlignVertical: "top",
   },
@@ -385,11 +343,9 @@ const styles = StyleSheet.create({
   },
   demoBox: {
     marginTop: 16,
-    padding: 16,
-    borderRadius: theme.radius.md,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface,
+    paddingVertical: 16,
+    borderTopWidth: 1.5,
+    borderColor: theme.colors.ink,
     gap: 10,
   },
   demoTitle: {

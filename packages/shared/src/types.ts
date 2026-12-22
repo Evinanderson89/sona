@@ -68,6 +68,7 @@ export interface JournalEntry {
   userTranscript: string;
   metrics: SpeechMetrics;
   feedback: CoachingFeedback;
+  stitches?: string; // the take as knitting, see knit.ts
 }
 
 export interface ImprovPrompt {
@@ -112,6 +113,7 @@ export interface UserProfile {
   baseline: BaselineMetrics;
   takesSinceCalibration: number; // drift counter
   lastCalibratedAt: string;
+  stitches?: string; // the calibration take
   history: Array<{
     version: number;
     archetypeName: string;
@@ -174,6 +176,7 @@ export interface ConversationTurn {
   rating: ConversationTurnRating;
   askedAt: string;
   answeredAt: string;
+  stitches?: string;
 }
 
 export interface ConversationSummary {

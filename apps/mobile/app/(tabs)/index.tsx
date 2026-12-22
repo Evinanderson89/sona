@@ -14,11 +14,12 @@ import type {
   UserProfile,
 } from "@sona/shared";
 import { Button } from "../../components/Button";
-import { CozyRoom } from "../../components/CozyRoom";
+import { Scarf, StitchKey } from "../../components/Scarf";
 import { InterviewCard } from "../../components/InterviewCard";
 import { Thumbnail } from "../../components/Thumbnail";
 import { theme } from "../../lib/theme";
 import { api, type BudgetStatus } from "../../lib/api";
+import { loadScarf, type Band } from "../../lib/scarf";
 import {
   getProfile,
   listBreakthroughs,
@@ -50,16 +51,19 @@ export default function ProfileScreen() {
   const [journal, setJournal] = useState<JournalEntry[]>([]);
   const [breakthroughs, setBreakthroughs] = useState<Breakthrough[]>([]);
   const [loading, setLoading] = useState(true);
+  const [bands, setBands] = useState<Band[]>([]);
   const [demo, setDemo] = useState(false);
   const [budget, setBudget] = useState<BudgetStatus | null>(null);
 
   const load = useCallback(async () => {
-    const [p, j, b, d] = await Promise.all([
+    const [p, j, b, d, s] = await Promise.all([
       getProfile(),
       listJournal(),
       listBreakthroughs(),
       isDemoActive(),
+      loadScarf(),
     ]);
+    setBands(s);
     setProfile(p);
     setJournal(j);
     setBreakthroughs(b);
@@ -96,53 +100,42 @@ export default function ProfileScreen() {
       contentContainerStyle={styles.container}
       style={{ backgroundColor: theme.colors.bg }}
     >
-      {demo ? (
-        <View style={styles.demoBar}>
-          <View style={styles.demoBarLeft}>
-            <View style={styles.demoDot} />
-            <Text style={styles.demoLabel}>Demo</Text>
-            <Text style={styles.demoSub}>Pre-loaded sample data</Text>
+      <View style={styles.top}>
+        {demo ? (
+          <View style={styles.demoBar}>
+            <Text style={styles.demoText}>Demo, with a sample voice</Text>
+            <Pressable accessibilityRole="button" onPress={leaveDemo} style={styles.demoExit}>
+              <Text style={[styles.demoText, styles.demoExitText]}>Leave demo</Text>
+            </Pressable>
           </View>
-          <Pressable onPress={leaveDemo} style={styles.demoExit}>
-            <Text style={styles.demoExitText}>Exit →</Text>
-          </Pressable>
+        ) : null}
+        <Text style={styles.cue}>{todayCue}</Text>
+        <View style={styles.today}>
+          <Thumbnail url={todayClip.url} duration={todayClip.duration} size="sm" />
+          <Text style={styles.clip}>Try it while you describe {todayClip.title}.</Text>
         </View>
-      ) : null}
-
-      {/* IDENTITY */}
-      <CozyRoom />
-      <View style={styles.identity}>
-        <Text style={styles.eyebrow}>{greeting()}</Text>
-        <Text style={styles.archetype}>{profile.archetypeName}</Text>
-        <Text style={styles.archetypeDesc}>{profile.archetypeDescription}</Text>
-
-        <View style={styles.stats}>
-          <Stat label="Takes" value={String(journal.length)} />
-          <StatDivider />
-          <Stat label="Version" value={`v${profile.version}`} />
-          <StatDivider />
-          <Stat
-            label="Last"
-            value={shortDate(profile.lastCalibratedAt)}
-          />
-        </View>
-
-        <View style={styles.ctaRow}>
-          <View style={{ flex: 1 }}>
-            <Button
-              size="lg"
-              title="Practice now"
-              onPress={() =>
-                router.push({
-                  pathname: "/practice",
-                  params: { url: todayClip.url, constraint: todayCue },
-                })
-              }
-            />
-          </View>
-        </View>
+        <Button
+          size="lg"
+          title="Start today's row"
+          onPress={() =>
+            router.push({
+              pathname: "/practice",
+              params: { url: todayClip.url, constraint: todayCue },
+            })
+          }
+        />
       </View>
 
+      <Scarf bands={bands} />
+      <View style={styles.key}>
+        <StitchKey />
+        <Text style={styles.keyNote}>
+          {bands.length === 1 ? "One take so far" : `${bands.length} takes so far`}, newest at the
+          needle. Tap one to see what you said.
+        </Text>
+      </View>
+
+      <View style={styles.rest}>
       <InterviewCard />
 
       {driftReady ? (
@@ -170,7 +163,7 @@ export default function ProfileScreen() {
       ) : null}
 
       {/* SONIC FOOTPRINT */}
-      <Section title="How you sound" subtitle="From the last time Sona listened">
+      <Section title={profile.archetypeName} subtitle={profile.archetypeDescription}>
         <View style={styles.footprint}>
           <Gauge
             label="Warmth"
@@ -194,34 +187,6 @@ export default function ProfileScreen() {
             zone={[6, 14]}
           />
         </View>
-      </Section>
-
-      {/* TODAY */}
-      <Section title="Today" subtitle="One small thing">
-        <Pressable
-          onPress={() =>
-            router.push({
-              pathname: "/practice",
-              params: { url: todayClip.url, constraint: todayCue },
-            })
-          }
-          style={({ hovered, pressed }: any) => [
-            styles.dailyCard,
-            (hovered || pressed) && { borderColor: theme.colors.borderHi },
-          ]}
-        >
-          <View style={styles.dailyTop}>
-            <Thumbnail url={todayClip.url} duration={todayClip.duration} size="md" />
-            <View style={styles.dailyMeta}>
-              <Text style={styles.dailyEyebrow}>Today's clip</Text>
-              <Text style={styles.dailyTitle}>{todayClip.title}</Text>
-            </View>
-          </View>
-          <View style={styles.missionBox}>
-            <Text style={styles.missionEyebrow}>Try this</Text>
-            <Text style={styles.missionText}>{todayCue}</Text>
-          </View>
-        </Pressable>
       </Section>
 
       {/* BREAKTHROUGHS */}
@@ -284,6 +249,7 @@ export default function ProfileScreen() {
       </Section>
 
       {budget ? <BudgetFooter budget={budget} /> : null}
+      </View>
     </ScrollView>
   );
 }
@@ -348,19 +314,6 @@ function Section({
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.stat}>
-      <Text style={styles.statValue}>{value}</Text>
-      <Text style={styles.statLabel}>{label}</Text>
-    </View>
-  );
-}
-
-function StatDivider() {
-  return <View style={styles.statDivider} />;
-}
-
 function Gauge({
   label,
   value,
@@ -417,12 +370,6 @@ function warmthScoreFromJournal(journal: JournalEntry[]) {
   );
 }
 
-function greeting() {
-  const h = new Date().getHours();
-  if (h < 5 || h >= 18) return "Good evening";
-  return h < 12 ? "Good morning" : "Good afternoon";
-}
-
 function pickClipForDate(d: Date): Clip {
   const dayKey = Math.floor(d.getTime() / (1000 * 60 * 60 * 24));
   return LIBRARY[dayKey % LIBRARY.length];
@@ -443,122 +390,39 @@ function formatDate(iso: string) {
 }
 
 const styles = StyleSheet.create({
+  container: { backgroundColor: theme.colors.sun },
+  top: { padding: 22, paddingTop: 26, paddingBottom: 30, gap: 18, maxWidth: 720, width: "100%", alignSelf: "center" },
+  demoBar: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  demoText: { fontFamily: theme.font.body, fontSize: 14, color: theme.colors.ink },
+  demoExit: { paddingVertical: 10 },
+  demoExitText: { fontWeight: "700", textDecorationLine: "underline" },
+  cue: {
+    fontFamily: theme.font.display,
+    fontSize: 38,
+    lineHeight: 41,
+    fontWeight: "800",
+    letterSpacing: -0.8,
+    color: theme.colors.ink,
+  },
+  today: { flexDirection: "row", alignItems: "center", gap: 12 },
+  clip: { flex: 1, fontFamily: theme.font.body, fontSize: 16, lineHeight: 22, color: theme.colors.ink },
+  key: { padding: 22, paddingTop: 10, gap: 8, maxWidth: 720, width: "100%", alignSelf: "center" },
+  keyNote: { fontFamily: theme.font.body, fontSize: 15, lineHeight: 21, color: theme.colors.ink },
+  rest: {
+    backgroundColor: theme.colors.bg,
+    paddingHorizontal: 22,
+    paddingTop: 36,
+    paddingBottom: 80,
+    gap: 40,
+    width: "100%",
+    maxWidth: 764,
+    alignSelf: "center",
+  },
   boot: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: theme.colors.bg,
-  },
-  container: {
-    paddingHorizontal: 22,
-    paddingTop: 28,
-    paddingBottom: 80,
-    gap: 32,
-    maxWidth: 720,
-    width: "100%",
-    alignSelf: "center",
-  },
-  demoBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.accentMuted,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  demoBarLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  demoDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 10,
-    backgroundColor: theme.colors.accent,
-  },
-  demoLabel: {
-    fontFamily: theme.font.label,
-    fontSize: 13,
-    fontWeight: "700",
-    color: theme.colors.accent,
-  },
-  demoSub: {
-    fontFamily: theme.font.body,
-    fontSize: 13,
-    color: theme.colors.inkDim,
-  },
-  demoExit: {
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-  },
-  demoExitText: {
-    fontFamily: theme.font.body,
-    fontSize: 13,
-    fontWeight: "700",
-    color: theme.colors.ink,
-  },
-  identity: {
-    gap: 14,
-  },
-  eyebrow: {
-    fontFamily: theme.font.label,
-    fontSize: 13,
-    color: theme.colors.inkFaint,
-    fontWeight: "700",
-  },
-  archetype: {
-    fontFamily: theme.font.display,
-    color: theme.colors.ink,
-    fontSize: 40,
-    fontWeight: "700",
-    lineHeight: 44,
-  },
-  archetypeDesc: {
-    fontFamily: theme.font.body,
-    color: theme.colors.inkDim,
-    fontSize: 15,
-    lineHeight: 23,
-  },
-  stats: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.radius.md,
-    marginTop: 6,
-  },
-  stat: {
-    flex: 1,
-    alignItems: "center",
-  },
-  statValue: {
-    fontFamily: theme.font.display,
-    fontSize: 18,
-    fontWeight: "700",
-    color: theme.colors.ink,
-  },
-  statLabel: {
-    fontFamily: theme.font.label,
-    fontSize: 13,
-    color: theme.colors.inkFaint,
-    marginTop: 2,
-  },
-  statDivider: {
-    width: 1,
-    height: 24,
-    backgroundColor: theme.colors.border,
-  },
-  ctaRow: {
-    flexDirection: "row",
-    gap: 8,
-    marginTop: 6,
   },
   drift: {
     flexDirection: "row",
@@ -612,11 +476,9 @@ const styles = StyleSheet.create({
   },
   footprint: {
     gap: 16,
-    padding: 18,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
+    paddingVertical: 16,
+    borderTopWidth: 1.5,
+    borderColor: theme.colors.ink,
   },
   gauge: {
     gap: 6,
@@ -656,7 +518,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 0,
     bottom: 0,
-    backgroundColor: "rgba(181, 219, 160, 0.3)",
+    backgroundColor: "#FFC933",
   },
   gaugeFill: {
     position: "absolute",
@@ -680,62 +542,10 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: theme.colors.inkFaint,
   },
-  dailyCard: {
-    overflow: "hidden",
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  dailyTop: {
-    flexDirection: "row",
-    gap: 14,
-    padding: 16,
-  },
-  dailyMeta: {
-    flex: 1,
-    justifyContent: "center",
-    gap: 4,
-  },
-  dailyEyebrow: {
-    fontFamily: theme.font.label,
-    fontSize: 13,
-    color: theme.colors.inkFaint,
-    fontWeight: "700",
-  },
-  dailyTitle: {
-    fontFamily: theme.font.display,
-    fontSize: 17,
-    color: theme.colors.ink,
-    fontWeight: "700",
-    lineHeight: 22,
-  },
-  missionBox: {
-    padding: 16,
-    backgroundColor: theme.colors.surfaceAlt,
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.border,
-  },
-  missionEyebrow: {
-    fontFamily: theme.font.label,
-    fontSize: 13,
-    color: theme.colors.accent,
-    fontWeight: "700",
-    marginBottom: 4,
-  },
-  missionText: {
-    fontFamily: theme.font.display,
-    fontSize: 16,
-    color: theme.colors.ink,
-    fontWeight: "500",
-    lineHeight: 22,
-  },
   empty: {
-    padding: 22,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
+    paddingVertical: 16,
+    borderTopWidth: 1.5,
+    borderColor: theme.colors.ink,
     alignItems: "center",
   },
   emptyText: {
@@ -745,14 +555,11 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   btList: {
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    overflow: "hidden",
+    borderTopWidth: 1.5,
+    borderColor: theme.colors.ink,
   },
   bt: {
-    padding: 16,
+    paddingVertical: 14,
     borderTopWidth: 1,
     borderTopColor: theme.colors.border,
     gap: 6,
@@ -795,17 +602,14 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
   libList: {
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    overflow: "hidden",
+    borderTopWidth: 1.5,
+    borderColor: theme.colors.ink,
   },
   libRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 14,
-    padding: 12,
+    paddingVertical: 14,
     borderTopWidth: 1,
     borderTopColor: theme.colors.border,
   },

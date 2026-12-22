@@ -63,6 +63,7 @@ export interface InterviewAnswer {
   rating: AnswerRating;
   createdAt: string;
   hasAudio?: boolean;
+  stitches?: string;
 }
 
 export interface InterviewSession {

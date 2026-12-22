@@ -8,6 +8,14 @@ There's also an Improv mode that throws a curveball constraint at you ("no adjec
 
 Ships as one Expo app for **iOS, Android, and web** plus a tiny Hono backend that holds your Anthropic key.
 
+## The idea: your voice, knitted
+
+Every half second you speak becomes a stitch. Its color is your pitch relative to
+your own middle, and a pause leaves a gap. Stitches appear while you talk, and every
+take joins one scarf on the home screen. The logic is in `packages/shared/src/knit.ts`
+and the drawing in `apps/mobile/components/Fabric.tsx`. Pitch needs the browser's audio
+tools, so takes made on iOS or Android (or typed) show as undyed yarn for now.
+
 ## Interview practice
 
 Add a job interview you have coming up: role, date, who's interviewing you, and optionally the job description and your background. Sona then:

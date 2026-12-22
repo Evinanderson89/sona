@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { pitchStitch } from "@sona/shared";
 import type {
   Breakthrough,
   JournalEntry,
@@ -25,7 +26,7 @@ export async function enterDemoMode(): Promise<void> {
   await saveProfile(DEMO_PROFILE);
 
   for (const entry of DEMO_JOURNAL) {
-    await appendJournal(entry);
+    await appendJournal({ ...entry, stitches: demoStitches(entry) });
   }
 
   await pushBreakthroughs(DEMO_BREAKTHROUGHS);
@@ -485,3 +486,25 @@ const DEMO_BREAKTHROUGHS: Breakthrough[] = [
     createdAt: ago(4),
   },
 ];
+
+// Sample voices for the demo, shaped by each entry's own range and length.
+function demoStitches(e: JournalEntry): string {
+  const range = e.metrics.prosody?.pitchRangeSemitones ?? 4;
+  let seed = [...e.id].reduce((n, c) => n * 31 + c.charCodeAt(0), 7) >>> 0;
+  const rand = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;
+  const length = Math.round(Math.max(e.metrics.durationSeconds, 40) * 2);
+  let out = "";
+  let phrase = 0;
+  let at = 0;
+  while (out.length < length) {
+    if (phrase-- <= 0) {
+      if (out) out += rand() < 0.4 ? ".." : ".";
+      phrase = 6 + Math.floor(rand() * 9);
+      at = (0.3 + rand() * 0.4) * range;
+    }
+    // Phrases start high and fall, as speech does.
+    at -= (rand() - 0.25) * range * 0.22;
+    out += pitchStitch(2 ** (Math.max(-range / 2, at) / 12), 1);
+  }
+  return out;
+}

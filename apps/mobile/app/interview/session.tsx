@@ -21,6 +21,8 @@ import {
   type InterviewSession,
 } from "@sona/shared";
 import { Button } from "../../components/Button";
+import { LiveKnit } from "../../components/LiveKnit";
+import { Swatch } from "../../components/Swatch";
 import { Comparison, PlayButton, ui } from "../../components/interview";
 import { api } from "../../lib/api";
 import { saveAudio } from "../../lib/audio";
@@ -60,6 +62,7 @@ export default function InterviewSessionScreen() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [elapsed, setElapsed] = useState(0);
+  const [live, setLive] = useState("");
   const [speechLost, setSpeechLost] = useState(false);
   const recording = useRef<ActiveRecording | null>(null);
   const take = useRef<RecordingResult | null>(null);
@@ -117,9 +120,10 @@ export default function InterviewSessionScreen() {
     setError("");
     setNotice("");
     setSpeechLost(false);
+    setLive("");
     setPhase("starting");
     try {
-      const rec = await startRecording({ onSpeechLost: () => setSpeechLost(true) });
+      const rec = await startRecording({ onSpeechLost: () => setSpeechLost(true), onStitches: setLive });
       if (!mounted.current) return void rec.cancel();
       recording.current = rec;
       setPhase("recording");
@@ -188,6 +192,7 @@ export default function InterviewSessionScreen() {
         metrics,
         rating: res.rating,
         createdAt: new Date().toISOString(),
+        stitches: take.current?.stitches,
         hasAudio: await saveAudio(answerId, take.current?.audio),
       };
       const next: InterviewSession = redoing
@@ -307,20 +312,22 @@ export default function InterviewSessionScreen() {
       ) : null}
 
       {phase === "recording" || phase === "stopping" ? (
-        <View style={[ui.card, { alignItems: "center", gap: 14, padding: 24 }]}>
-          <Text style={[ui.title, { fontFamily: theme.font.label }]}>{clock(elapsed)}</Text>
-          <Text
-            style={speechLost ? ui.error : ui.small}
-            accessibilityLiveRegion="polite"
-          >
-            {speechLost
+        <LiveKnit
+          stitches={live}
+          elapsed={elapsed}
+          hint={
+            elapsed >= 120
+              ? "Past two minutes. Time to wrap up."
+              : "I'm listening. One to two minutes is about right."
+          }
+          warning={
+            speechLost
               ? "Your browser stopped turning speech into text. Press Stop, then type the rest."
-              : elapsed >= 120
-                ? "Past two minutes. Time to wrap up."
-                : "I'm listening. One to two minutes is about right."}
-          </Text>
-          <Button variant="danger" title="Stop" onPress={onStop} loading={phase === "stopping"} />
-        </View>
+              : undefined
+          }
+          onStop={onStop}
+          stopping={phase === "stopping"}
+        />
       ) : null}
 
       {phase === "review" ? (
@@ -380,13 +387,10 @@ function AnswerCard({ answer, showFix }: { answer: InterviewAnswer; showFix?: bo
       </View>
       <Text style={ui.small}>{parts.join(" · ")}</Text>
       <Text style={ui.quote}>“{answer.transcript}”</Text>
+      <Swatch stitches={answer.stitches} cols={30} label="Your answer, knitted" />
       {answer.hasAudio ? <PlayButton id={answer.id} label="your answer" /> : null}
       <Text style={ui.body}>{r.note}</Text>
       {showFix ? <Text style={ui.dim}>Next time: {r.fix}</Text> : null}
     </View>
   );
-}
-
-function clock(sec: number) {
-  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 }

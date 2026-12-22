@@ -10,11 +10,15 @@ export interface RecordingResult {
   prosody?: ProsodyMetrics;
   // Web only: the take itself, for playback.
   audio?: Blob;
+  // Web only: the take as knitting.
+  stitches?: string;
 }
 
 export interface RecordingOptions {
   // Called if transcription dies while the user is still talking.
   onSpeechLost?: () => void;
+  // Called with the whole take so far, each time a stitch is added.
+  onStitches?: (stitches: string) => void;
 }
 
 export interface ActiveRecording {
@@ -103,7 +107,7 @@ async function startWebRecording(
   // the browser will treat both requests as one prompt.
   let prosodyTracker: ProsodyTracker | null = null;
   try {
-    prosodyTracker = await startProsodyTracker();
+    prosodyTracker = await startProsodyTracker(options.onStitches);
   } catch (err) {
     console.warn("Sona tracker failed to start, continuing without it:", err);
   }
@@ -171,13 +175,14 @@ async function startWebRecording(
       const durationSeconds = (performance.now() - start) / 1000;
       recognition.stop();
       const audio = await audioCapture?.stop();
-      const prosody = prosodyTracker?.stop();
+      const { stitches, ...prosody } = prosodyTracker?.stop() ?? {};
       await ended();
       return {
         transcript: transcript.trim(),
         durationSeconds,
         pauseSegments,
-        prosody,
+        prosody: "pitchMedianHz" in prosody ? (prosody as ProsodyMetrics) : undefined,
+        stitches: stitches || undefined,
         audio,
       };
     },

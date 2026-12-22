@@ -24,21 +24,8 @@ export function Card({ children, style, variant = "default" }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: {
-    padding: 18,
-    borderRadius: theme.radius.md,
-    borderWidth: 1,
-  },
-  default: {
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
-  },
-  raised: {
-    backgroundColor: theme.colors.surfaceAlt,
-    borderColor: theme.colors.border,
-  },
-  outline: {
-    backgroundColor: "transparent",
-    borderColor: theme.colors.border,
-  },
+  card: { paddingVertical: 18, borderTopWidth: 1.5, borderColor: theme.colors.ink },
+  default: {},
+  raised: {},
+  outline: {},
 });

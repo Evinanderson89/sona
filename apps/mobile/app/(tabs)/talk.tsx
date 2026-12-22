@@ -19,6 +19,7 @@ import {
   type SpeechMetrics,
   type UserProfile,
 } from "@sona/shared";
+import { LiveKnit } from "../../components/LiveKnit";
 import { Button } from "../../components/Button";
 import { InterviewCard } from "../../components/InterviewCard";
 import { theme } from "../../lib/theme";
@@ -79,12 +80,14 @@ export default function TalkScreen() {
   >(null);
   const [error, setError] = useState<string | null>(null);
   const [elapsed, setElapsed] = useState(0);
+  const [live, setLive] = useState("");
   const sessionIdRef = useRef<string>("");
   const recordingRef = useRef<ActiveRecording | null>(null);
   const recordingMetaRef = useRef<{
     durationSeconds: number;
     pauseSegments: Array<{ startSec: number; endSec: number }>;
     prosody?: import("@sona/shared").ProsodyMetrics;
+    stitches?: string;
   } | null>(null);
 
   const load = useCallback(async () => {
@@ -129,7 +132,8 @@ export default function TalkScreen() {
 
   async function onStart() {
     try {
-      const rec = await startRecording();
+      setLive("");
+      const rec = await startRecording({ onStitches: setLive });
       recordingRef.current = rec;
       setElapsed(0);
       setPhase("recording");
@@ -149,6 +153,7 @@ export default function TalkScreen() {
         durationSeconds: result.durationSeconds,
         pauseSegments: result.pauseSegments,
         prosody: result.prosody,
+        stitches: result.stitches,
       };
       setPhase("review");
     } catch (err) {
@@ -164,7 +169,7 @@ export default function TalkScreen() {
     }
     setPhase("scoring");
     try {
-      const meta = recordingMetaRef.current ?? {
+      const meta: NonNullable<typeof recordingMetaRef.current> = recordingMetaRef.current ?? {
         durationSeconds: Math.max(8, transcript.split(/\s+/).length / 2.5),
         pauseSegments: [],
       };
@@ -200,6 +205,7 @@ export default function TalkScreen() {
         userTranscript: transcript,
         metrics,
         rating: res.rating,
+        stitches: meta.stitches,
         askedAt: nowIso,
         answeredAt: nowIso,
       };
@@ -337,13 +343,7 @@ export default function TalkScreen() {
       ) : null}
 
       {phase === "recording" ? (
-        <View style={styles.recording}>
-          <View style={styles.pulseRing}>
-            <View style={styles.pulseDot} />
-          </View>
-          <Text style={styles.recordingTime}>{formatTime(elapsed)}</Text>
-          <Button title="Stop" variant="danger" onPress={onStop} />
-        </View>
+        <LiveKnit stitches={live} elapsed={elapsed} hint="Every half second is a stitch." onStop={onStop} />
       ) : null}
 
       {phase === "review" ? (
@@ -403,12 +403,6 @@ function MiniScore({ label, value }: { label: string; value: number }) {
   );
 }
 
-function formatTime(sec: number) {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return `${m}:${String(s).padStart(2, "0")}`;
-}
-
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 22,
@@ -443,11 +437,9 @@ const styles = StyleSheet.create({
   },
   themeList: { gap: 10, marginTop: 8 },
   themeCard: {
-    padding: 16,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
+    paddingVertical: 16,
+    borderTopWidth: 1.5,
+    borderColor: theme.colors.ink,
     gap: 6,
   },
   themeLabel: {
@@ -471,11 +463,9 @@ const styles = StyleSheet.create({
   },
   turnsList: { gap: 10 },
   turn: {
-    padding: 14,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
+    paddingVertical: 16,
+    borderTopWidth: 1.5,
+    borderColor: theme.colors.ink,
     gap: 6,
   },
   turnHead: {
@@ -527,11 +517,9 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
   qBlock: {
-    padding: 18,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
+    paddingVertical: 16,
+    borderTopWidth: 1.5,
+    borderColor: theme.colors.ink,
   },
   questionEyebrow: {
     fontFamily: theme.font.label,
@@ -548,37 +536,6 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   actions: { gap: 8 },
-  recording: {
-    padding: 24,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    alignItems: "center",
-    gap: 14,
-  },
-  pulseRing: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: theme.colors.accent,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: theme.colors.accentMuted,
-  },
-  pulseDot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: theme.colors.accent,
-  },
-  recordingTime: {
-    fontFamily: theme.font.label,
-    color: theme.colors.ink,
-    fontSize: 30,
-    fontWeight: "700",
-  },
   reviewBlock: { gap: 10 },
   label: {
     fontFamily: theme.font.label,
@@ -588,7 +545,7 @@ const styles = StyleSheet.create({
   },
   textarea: {
     fontFamily: theme.font.body,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.bg,
     color: theme.colors.ink,
     paddingHorizontal: 14,
     paddingVertical: 12,
@@ -596,7 +553,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     minHeight: 120,
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.ink,
     borderRadius: theme.radius.sm,
     textAlignVertical: "top",
   },
@@ -620,11 +577,9 @@ const styles = StyleSheet.create({
     color: theme.colors.inkDim,
   },
   summary: {
-    padding: 22,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
+    paddingVertical: 16,
+    borderTopWidth: 1.5,
+    borderColor: theme.colors.ink,
     gap: 6,
   },
   summaryEyebrow: {

@@ -19,6 +19,9 @@ import {
 } from "@sona/shared";
 import { api } from "../lib/api";
 import { Card } from "../components/Card";
+import { LiveKnit } from "../components/LiveKnit";
+import { StitchKey } from "../components/Scarf";
+import { Swatch } from "../components/Swatch";
 import { Button } from "../components/Button";
 import { VideoPlayer } from "../components/VideoPlayer";
 import { theme } from "../lib/theme";
@@ -43,11 +46,21 @@ export default function PracticeScreen() {
   const [transcript, setTranscript] = useState("");
   const [feedback, setFeedback] = useState<CoachingFeedback | null>(null);
   const [lastMetrics, setLastMetrics] = useState<SpeechMetrics | null>(null);
+  const [live, setLive] = useState("");
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    if (phase !== "recording") return;
+    const start = Date.now();
+    setElapsed(0);
+    const timer = setInterval(() => setElapsed(Math.floor((Date.now() - start) / 1000)), 250);
+    return () => clearInterval(timer);
+  }, [phase]);
   const recordingRef = useRef<ActiveRecording | null>(null);
   const recordingMetaRef = useRef<{
     durationSeconds: number;
     pauseSegments: Array<{ startSec: number; endSec: number }>;
     prosody?: import("@sona/shared").ProsodyMetrics;
+    stitches?: string;
   } | null>(null);
 
   useEffect(() => {
@@ -72,7 +85,8 @@ export default function PracticeScreen() {
 
   async function onRecord() {
     try {
-      const rec = await startRecording();
+      setLive("");
+      const rec = await startRecording({ onStitches: setLive });
       recordingRef.current = rec;
       setPhase("recording");
     } catch (err) {
@@ -91,6 +105,7 @@ export default function PracticeScreen() {
         durationSeconds: result.durationSeconds,
         pauseSegments: result.pauseSegments,
         prosody: result.prosody,
+        stitches: result.stitches,
       };
       setPhase("ready");
     } catch (err) {
@@ -105,7 +120,7 @@ export default function PracticeScreen() {
     }
     setPhase("scoring");
     try {
-      const meta = recordingMetaRef.current ?? {
+      const meta: NonNullable<typeof recordingMetaRef.current> = recordingMetaRef.current ?? {
         durationSeconds: Math.max(8, transcript.split(/\s+/).length / 2.5),
         pauseSegments: [],
       };
@@ -139,6 +154,7 @@ export default function PracticeScreen() {
         userTranscript: transcript,
         metrics,
         feedback: fb,
+        stitches: meta.stitches,
       };
       await appendJournal(entry);
 
@@ -202,7 +218,7 @@ export default function PracticeScreen() {
       ) : null}
 
       {constraint ? (
-        <Card style={{ borderColor: theme.colors.accent }}>
+        <Card>
           <Text style={styles.label}>Your challenge</Text>
           <Text style={styles.constraint}>{constraint}</Text>
         </Card>
@@ -221,7 +237,7 @@ export default function PracticeScreen() {
       <Card>
         <Text style={styles.label}>Your turn</Text>
         {phase === "recording" ? (
-          <Button title="Stop recording" variant="danger" onPress={onStop} />
+          <LiveKnit stitches={live} elapsed={elapsed} hint="Every half second is a stitch." onStop={onStop} />
         ) : (
           <Button title="Record your description" onPress={onRecord} />
         )}
@@ -248,6 +264,7 @@ export default function PracticeScreen() {
         <FeedbackBlock
           feedback={feedback}
           metrics={lastMetrics}
+          stitches={recordingMetaRef.current?.stitches}
           onAgain={reset}
         />
       ) : null}
@@ -305,15 +322,19 @@ function VoiceReadout({ metrics }: { metrics: SpeechMetrics }) {
 function FeedbackBlock({
   feedback,
   metrics,
+  stitches,
   onAgain,
 }: {
   feedback: CoachingFeedback;
   metrics: SpeechMetrics | null;
+  stitches?: string;
   onAgain: () => void;
 }) {
   return (
     <Card>
       <Text style={styles.label}>Coach</Text>
+      <Swatch stitches={stitches} label="This take, knitted" />
+      {stitches ? <StitchKey /> : null}
       <Text style={styles.body}>{feedback.overall}</Text>
 
       <View style={styles.scoreRow}>

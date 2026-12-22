@@ -50,7 +50,7 @@ export default function TabsLayout() {
         name="index"
         options={{
           headerShown: false,
-          tabBarIcon: ({ focused }) => <TabLabel label="Profile" focused={focused} />,
+          tabBarIcon: ({ focused }) => <TabLabel label="Scarf" focused={focused} />,
         }}
       />
       <Tabs.Screen

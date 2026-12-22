@@ -15,6 +15,7 @@ import {
 } from "@sona/shared";
 import { loadAudio } from "../lib/audio";
 import { theme } from "../lib/theme";
+import { Swatch } from "./Swatch";
 
 export function DateField({
   value,
@@ -36,7 +37,7 @@ export function DateField({
         ...StyleSheet.flatten(ui.input),
         padding: "12px 14px",
         borderStyle: "solid",
-        colorScheme: "dark",
+        colorScheme: "light",
         boxSizing: "border-box",
         width: "100%",
       },
@@ -167,6 +168,7 @@ export function Comparison({
         ).map(([label, a]) => (
           <View key={label} style={[ui.card, wide && { flex: 1 }]}>
             <Text style={ui.eyebrow}>{label}</Text>
+            <Swatch stitches={a.stitches} label={`${label}, knitted`} />
             <Text style={ui.quote}>{a.transcript}</Text>
             {a.hasAudio ? <PlayButton id={a.id} label={label.toLowerCase()} /> : null}
           </View>
@@ -255,11 +257,9 @@ export const ui = StyleSheet.create({
     lineHeight: 20,
   },
   card: {
-    padding: 16,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
+    paddingVertical: 16,
+    borderTopWidth: 1.5,
+    borderColor: theme.colors.ink,
     gap: 8,
   },
   callout: {
@@ -275,13 +275,13 @@ export const ui = StyleSheet.create({
   },
   input: {
     fontFamily: theme.font.body,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.bg,
     color: theme.colors.ink,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.ink,
     borderRadius: theme.radius.sm,
   },
   textarea: { minHeight: 120, lineHeight: 22, textAlignVertical: "top" },
@@ -290,8 +290,8 @@ export const ui = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: theme.radius.sm,
     borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface,
+    borderColor: theme.colors.ink,
+    backgroundColor: theme.colors.bg,
   },
   chipOn: {
     borderColor: theme.colors.accent,
