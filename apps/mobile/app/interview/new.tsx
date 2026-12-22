@@ -217,8 +217,9 @@ export default function InterviewFormScreen() {
         loading={busy}
       />
       <Text style={ui.small}>
-        Saved on this device. What you enter here is sent to Claude to write
-        questions and coach your answers.
+        Your interviews and recordings are saved on this device. What you enter
+        and the text of your answers go to Claude. Your browser may use its own
+        online service to turn speech into text.
       </Text>
     </ScrollView>
   );

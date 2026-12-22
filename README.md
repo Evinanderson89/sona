@@ -8,6 +8,20 @@ There's also an Improv mode that throws a curveball constraint at you ("no adjec
 
 Ships as one Expo app for **iOS, Android, and web** plus a tiny Hono backend that holds your Anthropic key.
 
+## Interview practice
+
+Add a job interview you have coming up: role, date, who's interviewing you, and optionally the job description and your background. Sona then:
+
+1. Writes the six questions that interviewer is most likely to ask.
+2. Picks a drill for each day: untried questions first, then your weakest. The day before is a longer dress rehearsal, and the day itself is a single warm-up.
+3. Asks a follow-up based on what you said, then picks your weakest answer and has you redo it with one thing to change.
+4. Shows both attempts side by side, with playback.
+5. Asks how it went, and carries your notes into the next round's questions.
+
+It works without calibrating first. If you have calibrated, your delivery is judged against your own baseline.
+
+Use it on the web for now. On iOS and Android you have to type your answers, for the reason under "Notes on speech-to-text", and there is no playback.
+
 ## Repo layout
 
 ```
@@ -56,6 +70,13 @@ npm run mobile
 
 **On a physical phone:** Expo will auto-detect your Mac's LAN IP and point the app at `http://<lan-ip>:8787`. If that fails, set `EXPO_PUBLIC_API_URL=http://<your-mac-ip>:8787` in `apps/mobile/.env` before running.
 
+## Test it
+
+```bash
+npm test            # drill, scoring and API tests; no API key needed
+npm run typecheck
+```
+
 ## Notes on speech-to-text
 
 - **Web:** uses the browser's built-in Web Speech API. Works in Chrome and Safari, no extra setup.
@@ -80,9 +101,12 @@ The `app.json` already has the bundle identifiers and required permission string
 
 Each "Score me" tap is one Claude Sonnet 4.6 call (≈1–2k tokens in, ≈800 tokens out). Each "Analyze video" is similar. Improv rerolls are tiny (<400 tokens). Budget pennies per session.
 
+An interview costs one call to write the questions, then one call per answer (three for a normal drill, plus one for the redo).
+
 ## What's intentionally local
 
-- The journal lives in `AsyncStorage` per device. Nothing leaves your machine except the prompts that go to Claude and the YouTube transcript fetch.
+- The journal lives in `AsyncStorage` per device. Nothing leaves your machine except the prompts that go to Claude, the YouTube transcript fetch, and whatever your browser's speech recognition sends to its own service (Chrome's does).
+- Interviews live in `AsyncStorage` and their recordings in the browser's IndexedDB. Deleting an interview deletes its recordings.
 - The Anthropic key sits in `apps/api/.env`, never in the mobile bundle.
 
 ## License

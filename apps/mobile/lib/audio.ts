@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 
-// Recordings stay in this browser's IndexedDB. They are never uploaded.
+// Recordings stay in this browser's IndexedDB. Sona never uploads them.
 const DB = "sona-audio";
 const STORE = "takes";
 

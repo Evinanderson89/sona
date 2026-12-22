@@ -37,7 +37,7 @@ interface ThemeOption {
 const THEMES: ThemeOption[] = [
   {
     id: "interview",
-    label: "Interview",
+    label: "Podcast interview",
     blurb: "A podcast host asks about your work and your thinking.",
   },
   {
