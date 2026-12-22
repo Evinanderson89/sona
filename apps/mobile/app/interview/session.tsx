@@ -60,6 +60,7 @@ export default function InterviewSessionScreen() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [elapsed, setElapsed] = useState(0);
+  const [speechLost, setSpeechLost] = useState(false);
   const recording = useRef<ActiveRecording | null>(null);
   const take = useRef<RecordingResult | null>(null);
   const mounted = useRef(true);
@@ -115,9 +116,10 @@ export default function InterviewSessionScreen() {
   async function onRecord() {
     setError("");
     setNotice("");
+    setSpeechLost(false);
     setPhase("starting");
     try {
-      const rec = await startRecording();
+      const rec = await startRecording({ onSpeechLost: () => setSpeechLost(true) });
       if (!mounted.current) return void rec.cancel();
       recording.current = rec;
       setPhase("recording");
@@ -306,10 +308,15 @@ export default function InterviewSessionScreen() {
       {phase === "recording" ? (
         <View style={[ui.card, { alignItems: "center", gap: 14, padding: 24 }]}>
           <Text style={[ui.title, { fontFamily: theme.font.mono }]}>{clock(elapsed)}</Text>
-          <Text style={ui.small}>
-            {elapsed >= 120
-              ? "Past two minutes. Land it."
-              : "Listening. One to two minutes is about right."}
+          <Text
+            style={speechLost ? ui.error : ui.small}
+            accessibilityLiveRegion="polite"
+          >
+            {speechLost
+              ? "Your browser stopped turning speech into text. Press Stop, then type the rest."
+              : elapsed >= 120
+                ? "Past two minutes. Land it."
+                : "Listening. One to two minutes is about right."}
           </Text>
           <Button variant="danger" title="Stop" onPress={onStop} />
         </View>

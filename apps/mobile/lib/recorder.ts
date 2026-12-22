@@ -12,6 +12,11 @@ export interface RecordingResult {
   audio?: Blob;
 }
 
+export interface RecordingOptions {
+  // Called if transcription dies while the user is still talking.
+  onSpeechLost?: () => void;
+}
+
 export interface ActiveRecording {
   stop: () => Promise<RecordingResult>;
   cancel: () => Promise<void>;
@@ -40,8 +45,10 @@ function getWebSpeechCtor():
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
-export async function startRecording(): Promise<ActiveRecording> {
-  if (Platform.OS === "web") return startWebRecording();
+export async function startRecording(
+  options: RecordingOptions = {},
+): Promise<ActiveRecording> {
+  if (Platform.OS === "web") return startWebRecording(options);
   return startNativeRecording();
 }
 
@@ -82,7 +89,9 @@ function captureAudio(stream: MediaStream) {
   }
 }
 
-async function startWebRecording(): Promise<ActiveRecording> {
+async function startWebRecording(
+  options: RecordingOptions,
+): Promise<ActiveRecording> {
   const Ctor = getWebSpeechCtor();
   if (!Ctor) {
     throw new Error(
@@ -146,6 +155,7 @@ async function startWebRecording(): Promise<ActiveRecording> {
         fatal = true;
       }
     }
+    if (!stopping) options.onSpeechLost?.();
     endedResolver?.();
   };
 
