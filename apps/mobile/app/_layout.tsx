@@ -25,6 +25,10 @@ export default function RootLayout() {
           name="calibrate"
           options={{ title: "", headerBackVisible: false }}
         />
+        <Stack.Screen name="interview/index" options={{ title: "Interviews" }} />
+        <Stack.Screen name="interview/new" options={{ title: "Interview" }} />
+        <Stack.Screen name="interview/[id]" options={{ title: "Interview prep" }} />
+        <Stack.Screen name="interview/session" options={{ title: "Practice interview" }} />
       </Stack>
     </SafeAreaProvider>
   );

@@ -13,6 +13,8 @@ interface Sample {
 }
 
 export interface ProsodyTracker {
+  // The live microphone, so the take can be recorded without a second prompt.
+  stream: MediaStream;
   stop: () => ProsodyMetrics;
   cancel: () => void;
 }
@@ -73,6 +75,7 @@ export async function startProsodyTracker(): Promise<ProsodyTracker> {
   }
 
   return {
+    stream,
     stop() {
       void teardown();
       return summarize(samples);

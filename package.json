@@ -14,7 +14,8 @@
     "ios": "npm --workspace=@sona/mobile run ios",
     "android": "npm --workspace=@sona/mobile run android",
     "build:shared": "npm --workspace=@sona/shared run build",
-    "typecheck": "npm --workspaces --if-present run typecheck"
+    "typecheck": "npm --workspaces --if-present run typecheck",
+    "test": "tsx --test packages/shared/test/*.test.ts apps/api/test/*.test.ts"
   },
   "engines": {
     "node": ">=20"

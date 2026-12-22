@@ -12,6 +12,10 @@ import type {
   ConverseResponse,
   JournalChatRequest,
   JournalChatResponse,
+  InterviewPlanRequest,
+  InterviewPlanResponse,
+  InterviewAnswerRequest,
+  InterviewAnswerResponse,
 } from "@sona/shared";
 
 function resolveBaseUrl(): string {
@@ -75,5 +79,12 @@ export const api = {
     post<ConverseRequest, ConverseResponse>("/api/converse", req),
   journalChat: (req: JournalChatRequest) =>
     post<JournalChatRequest, JournalChatResponse>("/api/journal-chat", req),
+  interviewPlan: (req: InterviewPlanRequest) =>
+    post<InterviewPlanRequest, InterviewPlanResponse>("/api/interview/plan", req),
+  interviewAnswer: (req: InterviewAnswerRequest) =>
+    post<InterviewAnswerRequest, InterviewAnswerResponse>(
+      "/api/interview/answer",
+      req,
+    ),
   budget: () => get<BudgetStatus>("/api/budget"),
 };

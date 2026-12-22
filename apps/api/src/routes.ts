@@ -18,6 +18,7 @@ import {
 } from "@sona/shared";
 import { callClaudeJson, callClaudeText } from "./anthropic.js";
 import { fetchVideo, truncateForPrompt } from "./youtube.js";
+import interview from "./interview.js";
 import { BudgetExceededError, getStatus as getBudget } from "./budget.js";
 
 const app = new Hono();
@@ -35,6 +36,8 @@ app.use(
 );
 
 app.get("/health", (c) => c.json({ ok: true }));
+
+app.route("/api/interview", interview);
 
 app.get("/api/budget", (c) => c.json(getBudget()));
 

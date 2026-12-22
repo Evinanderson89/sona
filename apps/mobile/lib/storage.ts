@@ -5,6 +5,7 @@ import type {
   Breakthrough,
   DailyMission,
   ConversationSession,
+  InterviewEvent,
 } from "@sona/shared";
 
 const JOURNAL_KEY = "sona.journal.v1";
@@ -13,6 +14,7 @@ const PROFILE_KEY = "sona.profile.v1";
 const BREAKTHROUGHS_KEY = "sona.breakthroughs.v1";
 const MISSION_KEY = "sona.mission.v1";
 const CONVERSATION_KEY = "sona.conversations.v1";
+const INTERVIEWS_KEY = "sona.interviews.v1";
 
 export async function listJournal(): Promise<JournalEntry[]> {
   const raw = await AsyncStorage.getItem(JOURNAL_KEY);
@@ -126,5 +128,35 @@ export async function saveConversation(s: ConversationSession): Promise<void> {
   await AsyncStorage.setItem(
     CONVERSATION_KEY,
     JSON.stringify(filtered.slice(0, 100)),
+  );
+}
+
+export async function listInterviews(): Promise<InterviewEvent[]> {
+  const raw = await AsyncStorage.getItem(INTERVIEWS_KEY);
+  if (!raw) return [];
+  try {
+    return JSON.parse(raw) as InterviewEvent[];
+  } catch {
+    return [];
+  }
+}
+
+export async function getInterview(id: string): Promise<InterviewEvent | null> {
+  return (await listInterviews()).find((e) => e.id === id) ?? null;
+}
+
+export async function saveInterview(event: InterviewEvent): Promise<void> {
+  const list = await listInterviews();
+  const i = list.findIndex((e) => e.id === event.id);
+  if (i === -1) list.push(event);
+  else list[i] = event;
+  await AsyncStorage.setItem(INTERVIEWS_KEY, JSON.stringify(list));
+}
+
+export async function deleteInterview(id: string): Promise<void> {
+  const list = await listInterviews();
+  await AsyncStorage.setItem(
+    INTERVIEWS_KEY,
+    JSON.stringify(list.filter((e) => e.id !== id)),
   );
 }

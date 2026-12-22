@@ -8,6 +8,8 @@ export interface RecordingResult {
   durationSeconds: number;
   pauseSegments: Array<{ startSec: number; endSec: number }>;
   prosody?: ProsodyMetrics;
+  // Web only: the take itself, for playback.
+  audio?: Blob;
 }
 
 export interface ActiveRecording {
@@ -43,6 +45,43 @@ export async function startRecording(): Promise<ActiveRecording> {
   return startNativeRecording();
 }
 
+// Errors that restarting speech recognition won't fix. Anything else (mostly
+// "no-speech") is just the browser giving up during a pause.
+const FATAL_SPEECH_ERRORS = new Set([
+  "not-allowed",
+  "service-not-allowed",
+  "audio-capture",
+  "network",
+  "aborted",
+  "language-not-supported",
+]);
+
+function captureAudio(stream: MediaStream) {
+  if (typeof MediaRecorder === "undefined") return null;
+  try {
+    const chunks: Blob[] = [];
+    const rec = new MediaRecorder(stream, { audioBitsPerSecond: 32000 });
+    rec.ondataavailable = (e) => {
+      if (e.data.size > 0) chunks.push(e.data);
+    };
+    const done = new Promise<Blob | undefined>((resolve) => {
+      rec.onstop = () =>
+        resolve(chunks.length ? new Blob(chunks, { type: rec.mimeType }) : undefined);
+      rec.onerror = () => resolve(undefined);
+    });
+    rec.start();
+    return {
+      stop: () => {
+        if (rec.state !== "inactive") rec.stop();
+        return done;
+      },
+    };
+  } catch (err) {
+    console.warn("Couldn't record audio, continuing without playback:", err);
+    return null;
+  }
+}
+
 async function startWebRecording(): Promise<ActiveRecording> {
   const Ctor = getWebSpeechCtor();
   if (!Ctor) {
@@ -59,6 +98,8 @@ async function startWebRecording(): Promise<ActiveRecording> {
   } catch (err) {
     console.warn("Sona tracker failed to start, continuing without it:", err);
   }
+
+  const audioCapture = prosodyTracker ? captureAudio(prosodyTracker.stream) : null;
 
   const recognition = new Ctor();
   recognition.lang = "en-US";
@@ -89,28 +130,53 @@ async function startWebRecording(): Promise<ActiveRecording> {
   const endedPromise = new Promise<void>((resolve) => {
     endedResolver = resolve;
   });
-  recognition.onend = () => endedResolver?.();
-  recognition.onerror = () => endedResolver?.();
+  let stopping = false;
+  let fatal = false;
+  recognition.onerror = (event: any) => {
+    if (FATAL_SPEECH_ERRORS.has(event?.error)) fatal = true;
+  };
+  // Browsers end recognition on their own after a silence. Keep listening until
+  // the user presses stop, or everything after a pause is lost.
+  recognition.onend = () => {
+    if (!stopping && !fatal) {
+      try {
+        recognition.start();
+        return;
+      } catch {
+        fatal = true;
+      }
+    }
+    endedResolver?.();
+  };
 
   recognition.start();
 
+  // If the browser never reports the end, don't leave the user stuck.
+  const ended = () =>
+    Promise.race([endedPromise, new Promise<void>((r) => setTimeout(r, 3000))]);
+
   return {
     async stop() {
-      recognition.stop();
-      await endedPromise;
+      stopping = true;
       const durationSeconds = (performance.now() - start) / 1000;
+      recognition.stop();
+      const audio = await audioCapture?.stop();
       const prosody = prosodyTracker?.stop();
+      await ended();
       return {
         transcript: transcript.trim(),
         durationSeconds,
         pauseSegments,
         prosody,
+        audio,
       };
     },
     async cancel() {
+      stopping = true;
       recognition.abort();
+      void audioCapture?.stop();
       prosodyTracker?.cancel();
-      await endedPromise.catch(() => {});
+      await ended();
     },
   };
 }
