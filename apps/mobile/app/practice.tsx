@@ -203,7 +203,7 @@ export default function PracticeScreen() {
 
       {constraint ? (
         <Card style={{ borderColor: theme.colors.accent }}>
-          <Text style={styles.label}>Improv constraint</Text>
+          <Text style={styles.label}>Your challenge</Text>
           <Text style={styles.constraint}>{constraint}</Text>
         </Card>
       ) : null}
@@ -237,7 +237,7 @@ export default function PracticeScreen() {
         />
         <View style={{ height: 12 }} />
         <Button
-          title="Score me"
+          title="How did I do?"
           onPress={onScore}
           loading={phase === "scoring"}
           disabled={!transcript.trim() || phase === "recording"}
@@ -336,14 +336,14 @@ function FeedbackBlock({
         </Text>
       ))}
 
-      <Text style={styles.subLabel}>Growth edges</Text>
+      <Text style={styles.subLabel}>To work on</Text>
       {feedback.growthEdges.map((s, i) => (
         <Text key={i} style={styles.bullet}>
           • {s}
         </Text>
       ))}
 
-      <Text style={styles.subLabel}>Rewrite</Text>
+      <Text style={styles.subLabel}>In your words, polished</Text>
       <Text style={styles.rewrite}>"{feedback.rewrite}"</Text>
       <Text style={styles.dim}>{feedback.rewriteNotes}</Text>
 
@@ -387,31 +387,32 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   title: {
+    fontFamily: theme.font.body,
     color: theme.colors.text,
     fontSize: 20,
     fontWeight: "700",
   },
   dim: {
+    fontFamily: theme.font.body,
     color: theme.colors.textDim,
     fontSize: 14,
   },
   errorTitle: {
+    fontFamily: theme.font.body,
     color: theme.colors.text,
     fontSize: 18,
-    fontWeight: "600",
+    fontWeight: "700",
   },
   label: {
+    fontFamily: theme.font.body,
     color: theme.colors.textDim,
-    fontSize: 12,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
+    fontSize: 13,
     marginBottom: 8,
   },
   subLabel: {
+    fontFamily: theme.font.body,
     color: theme.colors.textDim,
-    fontSize: 12,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
+    fontSize: 13,
     marginTop: 12,
     marginBottom: 6,
   },
@@ -419,22 +420,26 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   styleLabel: {
+    fontFamily: theme.font.body,
     color: theme.colors.accent,
     fontSize: 13,
-    fontWeight: "600",
+    fontWeight: "700",
     marginBottom: 4,
   },
   styleDesc: {
+    fontFamily: theme.font.body,
     color: theme.colors.text,
     fontSize: 15,
     lineHeight: 22,
   },
   constraint: {
+    fontFamily: theme.font.body,
     color: theme.colors.text,
     fontSize: 16,
-    fontWeight: "600",
+    fontWeight: "700",
   },
   textarea: {
+    fontFamily: theme.font.body,
     backgroundColor: theme.colors.surfaceAlt,
     color: theme.colors.text,
     minHeight: 100,
@@ -444,20 +449,22 @@ const styles = StyleSheet.create({
     textAlignVertical: "top",
   },
   body: {
+    fontFamily: theme.font.body,
     color: theme.colors.text,
     fontSize: 15,
     lineHeight: 22,
   },
   bullet: {
+    fontFamily: theme.font.body,
     color: theme.colors.text,
     fontSize: 14,
     lineHeight: 20,
     marginBottom: 4,
   },
   rewrite: {
+    fontFamily: theme.font.body,
     color: theme.colors.text,
     fontSize: 16,
-    fontStyle: "italic",
     lineHeight: 24,
     marginBottom: 6,
   },
@@ -474,20 +481,21 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   scoreValue: {
+    fontFamily: theme.font.body,
     color: theme.colors.accent,
     fontSize: 24,
     fontWeight: "700",
   },
   scoreSuffix: {
+    fontFamily: theme.font.body,
     color: theme.colors.accent,
     fontSize: 14,
     fontWeight: "500",
   },
   scoreLabel: {
+    fontFamily: theme.font.body,
     color: theme.colors.textDim,
-    fontSize: 12,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
+    fontSize: 13,
     marginTop: 2,
   },
 });

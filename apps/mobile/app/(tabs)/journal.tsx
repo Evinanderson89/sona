@@ -105,9 +105,6 @@ export default function JournalScreen() {
       {/* BOT WIDGET */}
       <View style={styles.bot}>
         <View style={styles.botHead}>
-          <View style={styles.botBadge}>
-            <Text style={styles.botBadgeText}>HAIKU</Text>
-          </View>
           <Text style={styles.botTitle}>Ask about your takes</Text>
         </View>
 
@@ -173,9 +170,9 @@ export default function JournalScreen() {
 
       {entries.length === 0 ? (
         <View style={styles.empty}>
-          <Text style={styles.dim}>No takes recorded yet.</Text>
+          <Text style={styles.dim}>Nothing here yet, and that's fine.</Text>
           <Text style={styles.dim}>
-            Practice a video and they'll land here.
+            Your first take will be waiting here when you're ready.
           </Text>
         </View>
       ) : (
@@ -223,7 +220,7 @@ export default function JournalScreen() {
                   ? ` · range ${e.metrics.prosody.pitchRangeSemitones} st`
                   : ""}
               </Text>
-              <Text style={styles.entryCoachLabel}>COACH</Text>
+              <Text style={styles.entryCoachLabel}>Coach</Text>
               <Text style={styles.entryCoach}>{e.feedback.overall}</Text>
             </View>
           ))}
@@ -306,23 +303,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
   },
-  botBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 4,
-    backgroundColor: theme.colors.accentMuted,
-  },
-  botBadgeText: {
-    fontFamily: theme.font.mono,
-    fontSize: 10,
-    color: theme.colors.accent,
-    letterSpacing: 1,
-    fontWeight: "700",
-  },
   botTitle: {
     fontFamily: theme.font.display,
     fontSize: 15,
-    fontWeight: "600",
+    fontWeight: "700",
     color: theme.colors.ink,
   },
   chipRow: {
@@ -340,7 +324,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontFamily: theme.font.body,
-    fontSize: 12,
+    fontSize: 13,
     color: theme.colors.ink,
     fontWeight: "500",
   },
@@ -389,7 +373,7 @@ const styles = StyleSheet.create({
   },
   botErr: {
     fontFamily: theme.font.body,
-    fontSize: 12,
+    fontSize: 13,
     color: theme.colors.danger,
   },
   summary: {
@@ -401,12 +385,10 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   summaryLabel: {
-    fontFamily: theme.font.mono,
-    fontSize: 10,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.inkFaint,
-    letterSpacing: 1.3,
-    fontWeight: "600",
-    textTransform: "uppercase",
+    fontWeight: "700",
   },
   summaryStats: {
     flexDirection: "row",
@@ -419,15 +401,13 @@ const styles = StyleSheet.create({
   statValue: {
     fontFamily: theme.font.display,
     fontSize: 18,
-    fontWeight: "600",
+    fontWeight: "700",
     color: theme.colors.ink,
   },
   statLabel: {
-    fontFamily: theme.font.mono,
-    fontSize: 10,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.inkFaint,
-    letterSpacing: 1,
-    textTransform: "uppercase",
     marginTop: 2,
   },
   statDivider: {
@@ -449,8 +429,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   entryDate: {
-    fontFamily: theme.font.mono,
-    fontSize: 11,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.inkFaint,
   },
   entryScores: {
@@ -463,18 +443,18 @@ const styles = StyleSheet.create({
     gap: 3,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 4,
+    borderRadius: 10,
     backgroundColor: theme.colors.surfaceAlt,
   },
   chipScoreLabel: {
-    fontFamily: theme.font.mono,
-    fontSize: 9,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.inkFaint,
     fontWeight: "700",
   },
   chipScoreValue: {
-    fontFamily: theme.font.mono,
-    fontSize: 11,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.ink,
     fontWeight: "700",
   },
@@ -482,36 +462,32 @@ const styles = StyleSheet.create({
     fontFamily: theme.font.display,
     fontSize: 16,
     color: theme.colors.ink,
-    fontWeight: "600",
+    fontWeight: "700",
     marginTop: 2,
   },
   entryConstraint: {
     fontFamily: theme.font.body,
-    fontSize: 12,
+    fontSize: 13,
     color: theme.colors.accent,
-    fontStyle: "italic",
   },
   entryBody: {
     fontFamily: theme.font.body,
     fontSize: 13,
     lineHeight: 19,
     color: theme.colors.inkDim,
-    fontStyle: "italic",
     marginTop: 4,
   },
   entryMeta: {
-    fontFamily: theme.font.mono,
-    fontSize: 11,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.inkFaint,
     marginTop: 4,
   },
   entryCoachLabel: {
-    fontFamily: theme.font.mono,
-    fontSize: 10,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.inkFaint,
-    letterSpacing: 1.2,
-    fontWeight: "600",
-    textTransform: "uppercase",
+    fontWeight: "700",
     marginTop: 6,
   },
   entryCoach: {

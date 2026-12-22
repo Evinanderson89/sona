@@ -14,6 +14,7 @@ import type {
   UserProfile,
 } from "@sona/shared";
 import { Button } from "../../components/Button";
+import { CozyRoom } from "../../components/CozyRoom";
 import { InterviewCard } from "../../components/InterviewCard";
 import { Thumbnail } from "../../components/Thumbnail";
 import { theme } from "../../lib/theme";
@@ -99,7 +100,7 @@ export default function ProfileScreen() {
         <View style={styles.demoBar}>
           <View style={styles.demoBarLeft}>
             <View style={styles.demoDot} />
-            <Text style={styles.demoLabel}>DEMO MODE</Text>
+            <Text style={styles.demoLabel}>Demo</Text>
             <Text style={styles.demoSub}>Pre-loaded sample data</Text>
           </View>
           <Pressable onPress={leaveDemo} style={styles.demoExit}>
@@ -109,8 +110,9 @@ export default function ProfileScreen() {
       ) : null}
 
       {/* IDENTITY */}
+      <CozyRoom />
       <View style={styles.identity}>
-        <Text style={styles.eyebrow}>YOUR VOICE</Text>
+        <Text style={styles.eyebrow}>{greeting()}</Text>
         <Text style={styles.archetype}>{profile.archetypeName}</Text>
         <Text style={styles.archetypeDesc}>{profile.archetypeDescription}</Text>
 
@@ -160,7 +162,7 @@ export default function ProfileScreen() {
           <View style={{ flex: 1 }}>
             <Text style={styles.driftLabel}>Recalibrate</Text>
             <Text style={styles.driftBody}>
-              Ten takes in. Let's hear who you are now.
+              Ten takes in. Let's hear how you sound now.
             </Text>
           </View>
           <Text style={styles.driftArrow}>→</Text>
@@ -168,7 +170,7 @@ export default function ProfileScreen() {
       ) : null}
 
       {/* SONIC FOOTPRINT */}
-      <Section title="Sonic footprint" subtitle="Your defaults from the last calibration">
+      <Section title="How you sound" subtitle="From the last time Sona listened">
         <View style={styles.footprint}>
           <Gauge
             label="Warmth"
@@ -195,7 +197,7 @@ export default function ProfileScreen() {
       </Section>
 
       {/* TODAY */}
-      <Section title="Today" subtitle="One thing to work on">
+      <Section title="Today" subtitle="One small thing">
         <Pressable
           onPress={() =>
             router.push({
@@ -211,19 +213,19 @@ export default function ProfileScreen() {
           <View style={styles.dailyTop}>
             <Thumbnail url={todayClip.url} duration={todayClip.duration} size="md" />
             <View style={styles.dailyMeta}>
-              <Text style={styles.dailyEyebrow}>FEATURED CLIP</Text>
+              <Text style={styles.dailyEyebrow}>Today's clip</Text>
               <Text style={styles.dailyTitle}>{todayClip.title}</Text>
             </View>
           </View>
           <View style={styles.missionBox}>
-            <Text style={styles.missionEyebrow}>MICRO-MISSION</Text>
+            <Text style={styles.missionEyebrow}>Try this</Text>
             <Text style={styles.missionText}>{todayCue}</Text>
           </View>
         </Pressable>
       </Section>
 
       {/* BREAKTHROUGHS */}
-      <Section title="Breakthroughs" subtitle="Recent moves the system noticed">
+      <Section title="Breakthroughs" subtitle="Little wins worth keeping">
         {breakthroughs.length === 0 ? (
           <View style={styles.empty}>
             <Text style={styles.emptyText}>
@@ -272,7 +274,7 @@ export default function ProfileScreen() {
         </View>
       </Section>
 
-      <Section title="Working on" subtitle="Tailored from your last calibration">
+      <Section title="Working on" subtitle="Three gentle nudges, just for you">
         {profile.growthEdges.map((edge, i) => (
           <View key={i} style={styles.edge}>
             <Text style={styles.edgeNum}>{String(i + 1).padStart(2, "0")}</Text>
@@ -293,7 +295,7 @@ function BudgetFooter({ budget }: { budget: BudgetStatus }) {
   return (
     <View style={styles.budget}>
       <View style={styles.budgetHead}>
-        <Text style={styles.budgetLabel}>API SPEND</Text>
+        <Text style={styles.budgetLabel}>Claude spend</Text>
         <Text
           style={[
             styles.budgetValue,
@@ -415,6 +417,12 @@ function warmthScoreFromJournal(journal: JournalEntry[]) {
   );
 }
 
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 5 || h >= 18) return "Good evening";
+  return h < 12 ? "Good morning" : "Good afternoon";
+}
+
 function pickClipForDate(d: Date): Clip {
   const dayKey = Math.floor(d.getTime() / (1000 * 60 * 60 * 24));
   return LIBRARY[dayKey % LIBRARY.length];
@@ -469,19 +477,18 @@ const styles = StyleSheet.create({
   demoDot: {
     width: 8,
     height: 8,
-    borderRadius: 4,
+    borderRadius: 10,
     backgroundColor: theme.colors.accent,
   },
   demoLabel: {
-    fontFamily: theme.font.mono,
-    fontSize: 11,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     fontWeight: "700",
     color: theme.colors.accent,
-    letterSpacing: 1.3,
   },
   demoSub: {
     fontFamily: theme.font.body,
-    fontSize: 12,
+    fontSize: 13,
     color: theme.colors.inkDim,
   },
   demoExit: {
@@ -491,26 +498,23 @@ const styles = StyleSheet.create({
   demoExitText: {
     fontFamily: theme.font.body,
     fontSize: 13,
-    fontWeight: "600",
+    fontWeight: "700",
     color: theme.colors.ink,
   },
   identity: {
     gap: 14,
   },
   eyebrow: {
-    fontFamily: theme.font.mono,
-    fontSize: 11,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.inkFaint,
-    letterSpacing: 1.5,
-    fontWeight: "600",
-    textTransform: "uppercase",
+    fontWeight: "700",
   },
   archetype: {
     fontFamily: theme.font.display,
     color: theme.colors.ink,
     fontSize: 40,
-    fontWeight: "600",
-    letterSpacing: -1.2,
+    fontWeight: "700",
     lineHeight: 44,
   },
   archetypeDesc: {
@@ -537,16 +541,13 @@ const styles = StyleSheet.create({
   statValue: {
     fontFamily: theme.font.display,
     fontSize: 18,
-    fontWeight: "600",
+    fontWeight: "700",
     color: theme.colors.ink,
-    letterSpacing: -0.3,
   },
   statLabel: {
-    fontFamily: theme.font.mono,
-    fontSize: 10,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.inkFaint,
-    letterSpacing: 1.1,
-    textTransform: "uppercase",
     marginTop: 2,
   },
   statDivider: {
@@ -572,13 +573,13 @@ const styles = StyleSheet.create({
   driftDot: {
     width: 8,
     height: 8,
-    borderRadius: 4,
+    borderRadius: 10,
     backgroundColor: theme.colors.accent,
   },
   driftLabel: {
     fontFamily: theme.font.display,
     fontSize: 16,
-    fontWeight: "600",
+    fontWeight: "700",
     color: theme.colors.ink,
   },
   driftBody: {
@@ -602,8 +603,7 @@ const styles = StyleSheet.create({
     fontFamily: theme.font.display,
     color: theme.colors.ink,
     fontSize: 22,
-    fontWeight: "600",
-    letterSpacing: -0.5,
+    fontWeight: "700",
   },
   sectionSub: {
     fontFamily: theme.font.body,
@@ -633,15 +633,14 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   gaugeValue: {
-    fontFamily: theme.font.mono,
+    fontFamily: theme.font.label,
     fontSize: 18,
-    fontWeight: "600",
+    fontWeight: "700",
     color: theme.colors.ink,
-    letterSpacing: -0.3,
   },
   gaugeUnit: {
-    fontFamily: theme.font.mono,
-    fontSize: 11,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.inkFaint,
     fontWeight: "500",
     marginLeft: 2,
@@ -657,7 +656,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 0,
     bottom: 0,
-    backgroundColor: "rgba(91, 227, 159, 0.18)",
+    backgroundColor: "rgba(181, 219, 160, 0.3)",
   },
   gaugeFill: {
     position: "absolute",
@@ -677,11 +676,9 @@ const styles = StyleSheet.create({
     borderRadius: 1,
   },
   gaugeMeta: {
-    fontFamily: theme.font.mono,
-    fontSize: 10,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.inkFaint,
-    letterSpacing: 0.8,
-    textTransform: "uppercase",
   },
   dailyCard: {
     overflow: "hidden",
@@ -701,19 +698,16 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   dailyEyebrow: {
-    fontFamily: theme.font.mono,
-    fontSize: 10,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.inkFaint,
-    letterSpacing: 1.2,
-    fontWeight: "600",
-    textTransform: "uppercase",
+    fontWeight: "700",
   },
   dailyTitle: {
     fontFamily: theme.font.display,
     fontSize: 17,
     color: theme.colors.ink,
-    fontWeight: "600",
-    letterSpacing: -0.3,
+    fontWeight: "700",
     lineHeight: 22,
   },
   missionBox: {
@@ -723,12 +717,10 @@ const styles = StyleSheet.create({
     borderTopColor: theme.colors.border,
   },
   missionEyebrow: {
-    fontFamily: theme.font.mono,
-    fontSize: 10,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.accent,
-    letterSpacing: 1.3,
-    fontWeight: "600",
-    textTransform: "uppercase",
+    fontWeight: "700",
     marginBottom: 4,
   },
   missionText: {
@@ -776,27 +768,25 @@ const styles = StyleSheet.create({
   btTag: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 4,
+    borderRadius: 10,
     backgroundColor: theme.colors.accentMuted,
   },
   btTagText: {
-    fontFamily: theme.font.mono,
-    fontSize: 10,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.accent,
-    letterSpacing: 0.8,
-    fontWeight: "600",
-    textTransform: "uppercase",
+    fontWeight: "700",
   },
   btDate: {
-    fontFamily: theme.font.mono,
-    fontSize: 10,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.inkFaint,
   },
   btTitle: {
     fontFamily: theme.font.display,
     fontSize: 16,
     color: theme.colors.ink,
-    fontWeight: "600",
+    fontWeight: "700",
   },
   btDetail: {
     fontFamily: theme.font.body,
@@ -839,10 +829,10 @@ const styles = StyleSheet.create({
     borderBottomColor: theme.colors.border,
   },
   edgeNum: {
-    fontFamily: theme.font.mono,
-    fontSize: 12,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.accent,
-    fontWeight: "600",
+    fontWeight: "700",
     width: 24,
     paddingTop: 2,
   },
@@ -867,17 +857,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   budgetLabel: {
-    fontFamily: theme.font.mono,
-    fontSize: 10,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.inkFaint,
-    letterSpacing: 1.3,
-    fontWeight: "600",
+    fontWeight: "700",
   },
   budgetValue: {
-    fontFamily: theme.font.mono,
-    fontSize: 12,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.inkDim,
-    fontWeight: "600",
+    fontWeight: "700",
   },
   budgetTrack: {
     height: 3,
@@ -893,7 +882,7 @@ const styles = StyleSheet.create({
   },
   budgetMeta: {
     fontFamily: theme.font.body,
-    fontSize: 11,
+    fontSize: 13,
     color: theme.colors.inkFaint,
   },
 });

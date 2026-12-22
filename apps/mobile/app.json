@@ -5,10 +5,10 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "scheme": "sona",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "splash": {
       "resizeMode": "contain",
-      "backgroundColor": "#0b0d12"
+      "backgroundColor": "#24372F"
     },
     "ios": {
       "supportsTablet": true,

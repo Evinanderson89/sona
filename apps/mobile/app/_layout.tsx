@@ -2,6 +2,7 @@ import { Pressable, Text } from "react-native";
 import { Stack, router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import "../lib/webStyle";
 import { theme } from "../lib/theme";
 
 export default function RootLayout() {
@@ -13,14 +14,14 @@ export default function RootLayout() {
           headerStyle: { backgroundColor: theme.colors.bg },
           headerTintColor: theme.colors.text,
           headerShadowVisible: false,
-          headerTitleStyle: { fontWeight: "700" },
+          headerTitleStyle: { fontFamily: theme.font.display, fontWeight: "700" },
           contentStyle: { backgroundColor: theme.colors.bg },
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen
           name="practice"
-          options={{ title: "Practice Arena" }}
+          options={{ title: "Practice" }}
         />
         <Stack.Screen
           name="calibrate"
@@ -39,7 +40,13 @@ export default function RootLayout() {
                 onPress={() => router.navigate("/interview")}
                 style={{ padding: 12 }}
               >
-                <Text style={{ color: theme.colors.accent }}>All</Text>
+                <Text
+                  style={{
+                    color: theme.colors.accent,
+                    fontFamily: theme.font.body,
+                    fontWeight: "700",
+                  }}
+                >All</Text>
               </Pressable>
             ),
           }}

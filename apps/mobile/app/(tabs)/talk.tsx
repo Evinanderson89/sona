@@ -257,11 +257,11 @@ export default function TalkScreen() {
     >
       {phase === "pick" ? (
         <View style={styles.section}>
-          <Text style={styles.eyebrow}>CONVERSATION</Text>
-          <Text style={styles.title}>Pick a session</Text>
+          <Text style={styles.eyebrow}>Conversation</Text>
+          <Text style={styles.title}>What shall we talk about?</Text>
           <Text style={styles.lede}>
-            Three rounds. The interviewer asks, you speak, you get rated. Each
-            follow-up is built from what you just said.
+            Three questions, no rush. Each one picks up on what you just said, and
+            you'll hear how it landed.
           </Text>
           <InterviewCard />
           <View style={styles.themeList}>
@@ -288,7 +288,7 @@ export default function TalkScreen() {
       {phase !== "pick" && theme0 ? (
         <View style={styles.headSession}>
           <Text style={styles.eyebrow}>
-            {theme0.label.toUpperCase()} · TURN {turns.length + (phase === "done" ? 0 : 1)} OF {MAX_TURNS}
+            {theme0.label} · Turn {turns.length + (phase === "done" ? 0 : 1)} of {MAX_TURNS}
           </Text>
         </View>
       ) : null}
@@ -325,7 +325,7 @@ export default function TalkScreen() {
 
       {phase === "ready" || phase === "recording" || phase === "review" ? (
         <View style={styles.qBlock}>
-          <Text style={styles.questionEyebrow}>QUESTION</Text>
+          <Text style={styles.questionEyebrow}>Question</Text>
           <Text style={styles.question}>{currentQuestion}</Text>
         </View>
       ) : null}
@@ -348,7 +348,7 @@ export default function TalkScreen() {
 
       {phase === "review" ? (
         <View style={styles.reviewBlock}>
-          <Text style={styles.label}>YOUR ANSWER</Text>
+          <Text style={styles.label}>Your answer</Text>
           <TextInput
             value={transcript}
             onChangeText={setTranscript}
@@ -371,16 +371,16 @@ export default function TalkScreen() {
 
       {phase === "done" && summary ? (
         <View style={styles.summary}>
-          <Text style={styles.summaryEyebrow}>SESSION SUMMARY</Text>
+          <Text style={styles.summaryEyebrow}>How that went</Text>
           <Text style={styles.summaryScore}>{summary.averageScore}/10</Text>
           <Text style={styles.summaryOverall}>{summary.overall}</Text>
-          <Text style={styles.subLabel}>WHAT WORKED</Text>
+          <Text style={styles.subLabel}>What worked</Text>
           {summary.strengths.map((s, i) => (
             <Text key={i} style={styles.bullet}>
               · {s}
             </Text>
           ))}
-          <Text style={styles.subLabel}>NEXT TIME</Text>
+          <Text style={styles.subLabel}>Next time</Text>
           {summary.growthEdges.map((s, i) => (
             <Text key={i} style={styles.bullet}>
               · {s}
@@ -422,19 +422,16 @@ const styles = StyleSheet.create({
   section: { gap: 12 },
   headSession: {},
   eyebrow: {
-    fontFamily: theme.font.mono,
-    fontSize: 11,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.inkFaint,
-    letterSpacing: 1.4,
-    fontWeight: "600",
-    textTransform: "uppercase",
+    fontWeight: "700",
   },
   title: {
     fontFamily: theme.font.display,
     color: theme.colors.ink,
     fontSize: 32,
-    fontWeight: "600",
-    letterSpacing: -0.8,
+    fontWeight: "700",
     marginTop: 2,
   },
   lede: {
@@ -457,8 +454,7 @@ const styles = StyleSheet.create({
     fontFamily: theme.font.display,
     fontSize: 20,
     color: theme.colors.ink,
-    fontWeight: "600",
-    letterSpacing: -0.4,
+    fontWeight: "700",
   },
   themeBlurb: {
     fontFamily: theme.font.body,
@@ -470,7 +466,7 @@ const styles = StyleSheet.create({
     fontFamily: theme.font.body,
     fontSize: 13,
     color: theme.colors.accent,
-    fontWeight: "600",
+    fontWeight: "700",
     marginTop: 4,
   },
   turnsList: { gap: 10 },
@@ -488,48 +484,45 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   turnNum: {
-    fontFamily: theme.font.mono,
-    fontSize: 11,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.accent,
     fontWeight: "700",
-    letterSpacing: 1,
   },
   miniScores: { flexDirection: "row", gap: 6 },
   miniScore: {
     alignItems: "center",
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 4,
+    borderRadius: 10,
     backgroundColor: theme.colors.surfaceAlt,
   },
   miniScoreValue: {
-    fontFamily: theme.font.mono,
-    fontSize: 12,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     fontWeight: "700",
     color: theme.colors.ink,
   },
   miniScoreLabel: {
-    fontFamily: theme.font.mono,
-    fontSize: 8,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.inkFaint,
-    letterSpacing: 0.8,
   },
   turnQ: {
     fontFamily: theme.font.display,
     fontSize: 14,
     color: theme.colors.ink,
-    fontWeight: "600",
+    fontWeight: "700",
   },
   turnA: {
     fontFamily: theme.font.body,
     fontSize: 13,
     color: theme.colors.inkDim,
     lineHeight: 19,
-    fontStyle: "italic",
   },
   turnNote: {
     fontFamily: theme.font.body,
-    fontSize: 12,
+    fontSize: 13,
     color: theme.colors.accent,
     lineHeight: 17,
   },
@@ -541,10 +534,9 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.border,
   },
   questionEyebrow: {
-    fontFamily: theme.font.mono,
-    fontSize: 10,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.accent,
-    letterSpacing: 1.3,
     fontWeight: "700",
     marginBottom: 8,
   },
@@ -554,7 +546,6 @@ const styles = StyleSheet.create({
     lineHeight: 30,
     color: theme.colors.ink,
     fontWeight: "500",
-    letterSpacing: -0.4,
   },
   actions: { gap: 8 },
   recording: {
@@ -583,20 +574,17 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.accent,
   },
   recordingTime: {
-    fontFamily: theme.font.mono,
+    fontFamily: theme.font.label,
     color: theme.colors.ink,
     fontSize: 30,
-    fontWeight: "600",
-    letterSpacing: 1.5,
+    fontWeight: "700",
   },
   reviewBlock: { gap: 10 },
   label: {
-    fontFamily: theme.font.mono,
-    fontSize: 10,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.inkFaint,
-    letterSpacing: 1.3,
-    fontWeight: "600",
-    textTransform: "uppercase",
+    fontWeight: "700",
   },
   textarea: {
     fontFamily: theme.font.body,
@@ -615,7 +603,7 @@ const styles = StyleSheet.create({
   redo: { alignSelf: "center", paddingVertical: 6 },
   redoText: {
     fontFamily: theme.font.body,
-    fontSize: 12,
+    fontSize: 13,
     color: theme.colors.inkDim,
   },
   thinking: {
@@ -640,18 +628,16 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   summaryEyebrow: {
-    fontFamily: theme.font.mono,
-    fontSize: 10,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.accent,
-    letterSpacing: 1.3,
     fontWeight: "700",
   },
   summaryScore: {
     fontFamily: theme.font.display,
     fontSize: 56,
     color: theme.colors.ink,
-    fontWeight: "600",
-    letterSpacing: -2,
+    fontWeight: "700",
     marginVertical: 4,
   },
   summaryOverall: {
@@ -662,12 +648,10 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   subLabel: {
-    fontFamily: theme.font.mono,
-    fontSize: 10,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.inkFaint,
-    letterSpacing: 1.2,
-    fontWeight: "600",
-    textTransform: "uppercase",
+    fontWeight: "700",
     marginTop: 10,
   },
   bullet: {

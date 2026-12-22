@@ -49,7 +49,7 @@ export function InterviewCard() {
       style={ui.card}
     >
       <Text style={ui.eyebrowAccent}>
-        {countdownLabel(daysUntil(event.date, now)).toUpperCase()}
+        {countdownLabel(daysUntil(event.date, now))}
       </Text>
       <View>
         <Text style={ui.heading}>{event.role}</Text>

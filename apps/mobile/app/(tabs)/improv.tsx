@@ -44,7 +44,7 @@ export default function ImprovScreen() {
   function go() {
     const id = extractYouTubeId(url);
     if (!id || !prompt) {
-      showError("Need a YouTube URL and a constraint first.");
+      showError("Add a YouTube link and a challenge first.");
       return;
     }
     router.push({
@@ -61,7 +61,7 @@ export default function ImprovScreen() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.subtitle}>
-        A curveball. You'll describe a video while honoring this constraint.
+        A playful little challenge. Describe a video while sticking to this.
       </Text>
 
       <Card style={{ borderColor: theme.colors.accent }}>
@@ -69,15 +69,15 @@ export default function ImprovScreen() {
           <ActivityIndicator color={theme.colors.accent} />
         ) : prompt ? (
           <>
-            <Text style={styles.label}>Constraint</Text>
+            <Text style={styles.label}>Your challenge</Text>
             <Text style={styles.constraint}>{prompt.constraint}</Text>
             <Text style={styles.rationale}>{prompt.rationale}</Text>
           </>
         ) : (
-          <Text style={styles.dim}>No constraint yet.</Text>
+          <Text style={styles.dim}>Nothing yet.</Text>
         )}
         <View style={{ height: 12 }} />
-        <Button title="Reroll" variant="secondary" onPress={roll} loading={loading} />
+        <Button title="Another one" variant="secondary" onPress={roll} loading={loading} />
       </Card>
 
       <Card>
@@ -92,7 +92,7 @@ export default function ImprovScreen() {
           style={styles.input}
         />
         <View style={{ height: 12 }} />
-        <Button title="Go" onPress={go} disabled={!url || !prompt} />
+        <Button title="Let's try it" onPress={go} disabled={!url || !prompt} />
       </Card>
     </ScrollView>
   );
@@ -105,30 +105,32 @@ const styles = StyleSheet.create({
     paddingBottom: 60,
   },
   subtitle: {
+    fontFamily: theme.font.body,
     color: theme.colors.textDim,
     fontSize: 15,
     lineHeight: 22,
   },
   label: {
+    fontFamily: theme.font.body,
     color: theme.colors.textDim,
-    fontSize: 12,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
+    fontSize: 13,
     marginBottom: 8,
   },
   constraint: {
+    fontFamily: theme.font.body,
     color: theme.colors.text,
     fontSize: 20,
-    fontWeight: "600",
+    fontWeight: "700",
     lineHeight: 28,
   },
   rationale: {
+    fontFamily: theme.font.body,
     color: theme.colors.textDim,
     fontSize: 13,
     marginTop: 8,
-    fontStyle: "italic",
   },
   input: {
+    fontFamily: theme.font.body,
     backgroundColor: theme.colors.surfaceAlt,
     color: theme.colors.text,
     paddingHorizontal: 14,
@@ -137,6 +139,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   dim: {
+    fontFamily: theme.font.body,
     color: theme.colors.textDim,
     fontSize: 14,
   },

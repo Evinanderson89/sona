@@ -87,7 +87,7 @@ export default function InterviewScreen() {
   return (
     <ScrollView contentContainerStyle={ui.container} keyboardShouldPersistTaps="handled">
       <View style={{ gap: 6 }}>
-        <Text style={ui.eyebrowAccent}>{countdownLabel(days).toUpperCase()}</Text>
+        <Text style={ui.eyebrowAccent}>{countdownLabel(days)}</Text>
         <Text style={ui.title}>{event.role}</Text>
         <Text style={ui.dim}>
           {[event.company, who.label, formatDate(event.date)].filter(Boolean).join(" · ")}

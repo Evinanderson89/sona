@@ -11,6 +11,8 @@ config.resolver.nodeModulesPaths = [
   path.resolve(projectRoot, "node_modules"),
   path.resolve(workspaceRoot, "node_modules"),
 ];
+// The web typeface.
+config.resolver.assetExts.push("woff2");
 config.resolver.disableHierarchicalLookup = true;
 
 module.exports = config;

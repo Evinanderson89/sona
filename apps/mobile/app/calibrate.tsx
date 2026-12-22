@@ -15,6 +15,7 @@ import {
   type SpeechMetrics,
   type UserProfile,
 } from "@sona/shared";
+import { CozyRoom } from "../components/CozyRoom";
 import { Button } from "../components/Button";
 import { InterviewCard } from "../components/InterviewCard";
 import { theme } from "../lib/theme";
@@ -147,22 +148,23 @@ export default function CalibrateScreen() {
       contentContainerStyle={styles.container}
       style={{ backgroundColor: theme.colors.bg }}
     >
+      <CozyRoom />
       <View style={styles.head}>
         <Text style={styles.eyebrow}>
-          {isRecalibrate ? "RE-CALIBRATION" : "CALIBRATION"}
+          {isRecalibrate ? "Checking in again" : "Getting to know you"}
         </Text>
         <Text style={styles.title}>
-          {isRecalibrate ? "Listen again." : "Let's hear you first."}
+          {isRecalibrate ? "Listen again." : "Come in, get comfy."}
         </Text>
         <Text style={styles.lede}>
           {isRecalibrate
-            ? "Ten takes in. Let's see who you are now."
-            : "Ninety seconds of unrehearsed talking. The system listens for your texture, pace, and defaults — then everything coaches against that line."}
+            ? "Ten takes in. Let's hear how you sound now."
+            : "Talk for about ninety seconds, no preparing. Sona listens to how you naturally sound, and coaches you from there."}
         </Text>
       </View>
 
       <View style={styles.promptCard}>
-        <Text style={styles.promptEyebrow}>PROMPT</Text>
+        <Text style={styles.promptEyebrow}>Talk about this</Text>
         <Text style={styles.promptText}>{PROMPT}</Text>
       </View>
 
@@ -170,7 +172,7 @@ export default function CalibrateScreen() {
         <View style={styles.actions}>
           <Button title="Start recording" size="lg" onPress={onStart} />
           <Text style={styles.fineprint}>
-            Your microphone will turn on. Talk freely. Stop when you feel done.
+            Your microphone will turn on. Take your time, and stop whenever you like.
           </Text>
           {!isRecalibrate ? <InterviewCard /> : null}
           {!isRecalibrate ? (
@@ -204,7 +206,7 @@ export default function CalibrateScreen() {
 
       {phase === "review" || phase === "submitting" ? (
         <View style={styles.review}>
-          <Text style={styles.eyebrowSmall}>TRANSCRIPT</Text>
+          <Text style={styles.eyebrowSmall}>What I heard</Text>
           <TextInput
             value={transcript}
             onChangeText={setTranscript}
@@ -252,7 +254,7 @@ function formatTime(sec: number) {
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 22,
-    paddingTop: 60,
+    paddingTop: 22,
     paddingBottom: 60,
     gap: 24,
     maxWidth: 640,
@@ -263,29 +265,24 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   eyebrow: {
-    fontFamily: theme.font.mono,
-    fontSize: 11,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.inkFaint,
-    letterSpacing: 1.5,
-    fontWeight: "600",
-    textTransform: "uppercase",
+    fontWeight: "700",
   },
   eyebrowSmall: {
-    fontFamily: theme.font.mono,
-    fontSize: 10,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.inkFaint,
-    letterSpacing: 1.2,
-    fontWeight: "600",
-    textTransform: "uppercase",
+    fontWeight: "700",
     marginBottom: 6,
   },
   title: {
     fontFamily: theme.font.display,
     color: theme.colors.ink,
     fontSize: 40,
-    fontWeight: "600",
+    fontWeight: "700",
     lineHeight: 44,
-    letterSpacing: -1.2,
   },
   lede: {
     fontFamily: theme.font.body,
@@ -302,12 +299,10 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.border,
   },
   promptEyebrow: {
-    fontFamily: theme.font.mono,
-    fontSize: 10,
-    fontWeight: "600",
+    fontFamily: theme.font.label,
+    fontSize: 13,
+    fontWeight: "700",
     color: theme.colors.accent,
-    letterSpacing: 1.3,
-    textTransform: "uppercase",
     marginBottom: 8,
   },
   promptText: {
@@ -352,11 +347,10 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.accent,
   },
   recordingTime: {
-    fontFamily: theme.font.mono,
+    fontFamily: theme.font.label,
     color: theme.colors.ink,
     fontSize: 38,
-    fontWeight: "600",
-    letterSpacing: 2,
+    fontWeight: "700",
   },
   recordingHint: {
     fontFamily: theme.font.body,
@@ -401,7 +395,7 @@ const styles = StyleSheet.create({
   demoTitle: {
     fontFamily: theme.font.display,
     fontSize: 14,
-    fontWeight: "600",
+    fontWeight: "700",
     color: theme.colors.ink,
   },
   demoBody: {
@@ -418,7 +412,7 @@ const styles = StyleSheet.create({
   demoLinkText: {
     fontFamily: theme.font.body,
     fontSize: 13,
-    fontWeight: "600",
+    fontWeight: "700",
     color: theme.colors.accent,
   },
 });

@@ -56,14 +56,13 @@ const styles = StyleSheet.create({
     right: 6,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 4,
+    borderRadius: 10,
     backgroundColor: "rgba(0,0,0,0.78)",
   },
   durationText: {
     color: theme.colors.ink,
-    fontSize: 10,
-    fontWeight: "600",
-    fontFamily: theme.font.mono,
-    letterSpacing: 0.3,
+    fontSize: 13,
+    fontWeight: "700",
+    fontFamily: theme.font.label,
   },
 });

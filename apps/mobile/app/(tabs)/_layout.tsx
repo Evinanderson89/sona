@@ -21,6 +21,7 @@ function TabLabel({ label, focused }: { label: string; focused: boolean }) {
 export default function TabsLayout() {
   return (
     <Tabs
+      sceneContainerStyle={{ backgroundColor: theme.colors.bg }}
       screenOptions={{
         headerStyle: {
           backgroundColor: theme.colors.bg,
@@ -31,9 +32,8 @@ export default function TabsLayout() {
         headerShadowVisible: false,
         headerTitleStyle: {
           fontFamily: theme.font.display,
-          fontWeight: "600",
+          fontWeight: "700",
           fontSize: 16,
-          letterSpacing: -0.2,
         },
         tabBarStyle: {
           backgroundColor: theme.colors.bg,
@@ -88,8 +88,7 @@ const styles = StyleSheet.create({
   tabLabel: {
     fontFamily: theme.font.body,
     fontSize: 13,
-    fontWeight: "600",
-    letterSpacing: -0.1,
+    fontWeight: "700",
   },
   tabDot: {
     width: 4,

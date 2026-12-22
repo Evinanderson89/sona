@@ -30,7 +30,7 @@ export default function InterviewListScreen() {
   return (
     <ScrollView contentContainerStyle={ui.container}>
       <View style={ui.group}>
-        <Text style={ui.title}>Practice the real thing</Text>
+        <Text style={ui.title}>Practice before the big day</Text>
         <Text style={ui.dim}>
           Tell Sona about an interview you have coming up. It asks what that
           interviewer is likely to ask, then has you redo your weakest answer.
@@ -72,7 +72,7 @@ function Group({
           }
         >
           <Text style={ui.eyebrowAccent}>
-            {countdownLabel(daysUntil(e.date, now)).toUpperCase()}
+            {countdownLabel(daysUntil(e.date, now))}
           </Text>
           <Text style={ui.heading}>{e.role}</Text>
           {e.company ? <Text style={ui.small}>{e.company}</Text> : null}

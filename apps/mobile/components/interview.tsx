@@ -135,7 +135,7 @@ export function Comparison({
       <Text style={ui.question}>{before.question}</Text>
       <View style={ui.callout}>
         <Text style={ui.eyebrowAccent}>
-          {verdict.fixLanded ? "THE FIX LANDED" : "NOT THERE YET"}
+          {verdict.fixLanded ? "You did it" : "Not quite yet"}
         </Text>
         <Text style={ui.body}>{verdict.whatChanged}</Text>
       </View>
@@ -188,33 +188,28 @@ export const ui = StyleSheet.create({
   },
   group: { gap: 10 },
   eyebrow: {
-    fontFamily: theme.font.mono,
-    fontSize: 11,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.inkDim,
-    letterSpacing: 1.2,
-    fontWeight: "600",
-    textTransform: "uppercase",
+    fontWeight: "700",
   },
   eyebrowAccent: {
-    fontFamily: theme.font.mono,
-    fontSize: 11,
+    fontFamily: theme.font.label,
+    fontSize: 13,
     color: theme.colors.accent,
-    letterSpacing: 1.2,
     fontWeight: "700",
   },
   title: {
     fontFamily: theme.font.display,
     color: theme.colors.ink,
     fontSize: 32,
-    fontWeight: "600",
-    letterSpacing: -0.8,
+    fontWeight: "700",
   },
   heading: {
     fontFamily: theme.font.display,
     color: theme.colors.ink,
     fontSize: 20,
-    fontWeight: "600",
-    letterSpacing: -0.4,
+    fontWeight: "700",
   },
   question: {
     fontFamily: theme.font.display,
@@ -222,7 +217,6 @@ export const ui = StyleSheet.create({
     lineHeight: 30,
     color: theme.colors.ink,
     fontWeight: "500",
-    letterSpacing: -0.4,
   },
   body: {
     fontFamily: theme.font.body,
@@ -252,7 +246,7 @@ export const ui = StyleSheet.create({
     fontFamily: theme.font.body,
     color: theme.colors.accent,
     fontSize: 14,
-    fontWeight: "600",
+    fontWeight: "700",
   },
   error: {
     fontFamily: theme.font.body,
@@ -313,7 +307,7 @@ export const ui = StyleSheet.create({
     borderBottomColor: theme.colors.border,
   },
   compareValue: {
-    fontFamily: theme.font.mono,
+    fontFamily: theme.font.label,
     color: theme.colors.ink,
     fontSize: 14,
   },

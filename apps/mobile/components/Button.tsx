@@ -75,7 +75,7 @@ const variants: Record<NonNullable<Props["variant"]>, Variant> = {
   },
   danger: {
     bg: theme.colors.danger,
-    text: "#1F0306",
+    text: "#43180F",
     border: theme.colors.danger,
   },
   ghost: {
@@ -89,7 +89,7 @@ const variants: Record<NonNullable<Props["variant"]>, Variant> = {
 
 const styles = StyleSheet.create({
   button: {
-    borderRadius: theme.radius.md,
+    borderRadius: 999,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
@@ -103,9 +103,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 22,
   },
   label: {
-    fontSize: 14,
-    fontWeight: "600",
-    letterSpacing: -0.1,
+    fontSize: 16,
+    fontWeight: "700",
     fontFamily: theme.font.body,
   },
 });

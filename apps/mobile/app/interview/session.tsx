@@ -250,7 +250,7 @@ export default function InterviewSessionScreen() {
         <Text style={ui.title}>{rest.length ? "Redo this one" : "One more time"}</Text>
         <AnswerCard answer={weakest} />
         <View style={ui.callout}>
-          <Text style={ui.eyebrowAccent}>CHANGE ONE THING</Text>
+          <Text style={ui.eyebrowAccent}>Change one thing</Text>
           <Text style={ui.body}>{weakest.rating.fix}</Text>
         </View>
         <Button
@@ -289,7 +289,7 @@ export default function InterviewSessionScreen() {
       </View>
       {redoing ? (
         <View style={ui.callout}>
-          <Text style={ui.eyebrowAccent}>CHANGE ONE THING</Text>
+          <Text style={ui.eyebrowAccent}>Change one thing</Text>
           <Text style={ui.body}>{redoing.rating.fix}</Text>
         </View>
       ) : null}
@@ -308,7 +308,7 @@ export default function InterviewSessionScreen() {
 
       {phase === "recording" || phase === "stopping" ? (
         <View style={[ui.card, { alignItems: "center", gap: 14, padding: 24 }]}>
-          <Text style={[ui.title, { fontFamily: theme.font.mono }]}>{clock(elapsed)}</Text>
+          <Text style={[ui.title, { fontFamily: theme.font.label }]}>{clock(elapsed)}</Text>
           <Text
             style={speechLost ? ui.error : ui.small}
             accessibilityLiveRegion="polite"
@@ -316,8 +316,8 @@ export default function InterviewSessionScreen() {
             {speechLost
               ? "Your browser stopped turning speech into text. Press Stop, then type the rest."
               : elapsed >= 120
-                ? "Past two minutes. Land it."
-                : "Listening. One to two minutes is about right."}
+                ? "Past two minutes. Time to wrap up."
+                : "I'm listening. One to two minutes is about right."}
           </Text>
           <Button variant="danger" title="Stop" onPress={onStop} loading={phase === "stopping"} />
         </View>
