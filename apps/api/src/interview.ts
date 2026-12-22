@@ -23,6 +23,7 @@ const contextSchema = z.object({
   interviewer: z.enum(["recruiter", "hiring_manager", "peer", "executive"]),
   jobDescription: z.string().max(MATERIAL_LIMIT),
   background: z.string().max(MATERIAL_LIMIT),
+  previousRound: z.string().max(MATERIAL_LIMIT).optional(),
 });
 
 const planSchema = z.object({ context: contextSchema });
@@ -113,6 +114,8 @@ function contextLines(c: InterviewContext): string[] {
   if (c.jobDescription.trim())
     lines.push(tag("job_description", c.jobDescription.trim()));
   if (c.background.trim()) lines.push(tag("background", c.background.trim()));
+  if (c.previousRound?.trim())
+    lines.push(tag("previous_round", c.previousRound.trim()));
   return lines;
 }
 

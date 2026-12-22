@@ -15,6 +15,7 @@ import {
   bestScore,
   countdownLabel,
   daysUntil,
+  latestAnswer,
   pickDrill,
   type InterviewEvent,
   type InterviewOutcome,
@@ -153,6 +154,7 @@ export default function InterviewScreen() {
         <Text style={ui.heading}>Likely questions</Text>
         {event.questions.map((q) => {
           const best = bestScore(event, q.id);
+          const last = latestAnswer(event, q.id);
           return (
             <Pressable
               key={q.id}
@@ -167,7 +169,9 @@ export default function InterviewScreen() {
                 </Text>
               </View>
               <Text style={ui.body}>{q.question}</Text>
-              <Text style={ui.small}>{q.why}</Text>
+              <Text style={ui.small}>
+                {last ? `Next time: ${last.rating.fix}` : q.why}
+              </Text>
             </Pressable>
           );
         })}

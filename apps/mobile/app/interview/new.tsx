@@ -29,6 +29,7 @@ export default function InterviewFormScreen() {
   const [ctx, setCtx] = useState<InterviewContext>(EMPTY);
   const [date, setDate] = useState("");
   const [existing, setExisting] = useState<InterviewEvent | null>(null);
+  const [isNextRound, setIsNextRound] = useState(false);
   const [ready, setReady] = useState(!id && !from);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -38,7 +39,13 @@ export default function InterviewFormScreen() {
     if (!source) return;
     getInterview(source).then((e) => {
       if (e) {
-        setCtx(contextOf(e));
+        const notes = e.debrief?.notes;
+        const nextRound = from && e.debrief?.outcome === "advanced";
+        setCtx({
+          ...contextOf(e),
+          ...(from ? { previousRound: nextRound ? notes : undefined } : {}),
+        });
+        setIsNextRound(!!nextRound);
         if (id) {
           setExisting(e);
           setDate(e.date);
@@ -60,6 +67,8 @@ export default function InterviewFormScreen() {
       return `The job description is over ${MATERIAL_LIMIT.toLocaleString()} characters. Trim it to the parts about the work.`;
     if (ctx.background.length > MATERIAL_LIMIT)
       return `Your background is over ${MATERIAL_LIMIT.toLocaleString()} characters. Trim it to what matters for this role.`;
+    if ((ctx.previousRound ?? "").length > MATERIAL_LIMIT)
+      return `Your notes from last round are over ${MATERIAL_LIMIT.toLocaleString()} characters. Trim them a little.`;
     return "";
   }
 
@@ -75,8 +84,7 @@ export default function InterviewFormScreen() {
         company: ctx.company.trim(),
       };
       // A new date alone keeps the questions, and the scores tied to them.
-      const sameBrief =
-        existing && JSON.stringify(contextOf(existing)) === JSON.stringify(clean);
+      const sameBrief = existing && isSameBrief(existing, clean);
       const now = Date.now();
       const questions = sameBrief
         ? existing.questions
@@ -114,7 +122,7 @@ export default function InterviewFormScreen() {
   return (
     <ScrollView contentContainerStyle={ui.container} keyboardShouldPersistTaps="handled">
       <Text style={ui.title}>
-        {existing ? "Edit interview" : from ? "The next round" : "What's coming up?"}
+        {existing ? "Edit interview" : isNextRound ? "The next round" : "What's coming up?"}
       </Text>
 
       <Field label="Role">
@@ -178,6 +186,25 @@ export default function InterviewFormScreen() {
         />
       </Field>
 
+      {isNextRound || ctx.previousRound ? (
+        <Field
+          label="What came up last round (optional)"
+          hint="The new questions will build on this."
+        >
+          <LongText
+            label="Last round"
+            value={ctx.previousRound ?? ""}
+            onChange={(previousRound) => set({ previousRound })}
+          />
+        </Field>
+      ) : null}
+
+      {existing?.sessions.length && !isSameBrief(existing, ctx) ? (
+        <Text style={ui.dim}>
+          Saving will write new questions for these details. Your past answers
+          stay, but the new questions start without scores.
+        </Text>
+      ) : null}
       {error ? (
         <Text style={ui.error} accessibilityRole="alert">
           {error}
@@ -198,8 +225,14 @@ export default function InterviewFormScreen() {
 }
 
 function contextOf(e: InterviewContext): InterviewContext {
-  const { role, company, interviewer, jobDescription, background } = e;
-  return { role, company, interviewer, jobDescription, background };
+  const { role, company, interviewer, jobDescription, background, previousRound } = e;
+  return { role, company, interviewer, jobDescription, background, previousRound };
+}
+
+function isSameBrief(a: InterviewContext, b: InterviewContext): boolean {
+  const key = (c: InterviewContext) =>
+    JSON.stringify(Object.values(contextOf(c)).map((v) => (v ?? "").trim()));
+  return key(a) === key(b);
 }
 
 function Field({

@@ -39,7 +39,7 @@ interface Asked {
   isFollowUp: boolean;
 }
 
-type Phase = "ready" | "starting" | "recording" | "review" | "scoring" | "feedback" | "compared";
+type Phase = "ready" | "starting" | "recording" | "stopping" | "review" | "scoring" | "feedback" | "compared";
 
 const newId = (p: string) => `${p}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
@@ -134,6 +134,7 @@ export default function InterviewSessionScreen() {
     const rec = recording.current;
     if (!rec) return;
     recording.current = null;
+    setPhase("stopping");
     const result = await rec.stop();
     if (!mounted.current) return;
     // Phones can't transcribe yet and return placeholder text.
@@ -165,9 +166,9 @@ export default function InterviewSessionScreen() {
       const metrics = take.current
         ? computeMetrics({ ...take.current, transcript: said })
         : undefined;
-      const { role, company, interviewer, jobDescription, background } = event;
+      const { role, company, interviewer, jobDescription, background, previousRound } = event;
       const res = await api.interviewAnswer({
-        context: { role, company, interviewer, jobDescription, background },
+        context: { role, company, interviewer, jobDescription, background, previousRound },
         question: current.question,
         transcript: said,
         metrics,
@@ -305,7 +306,7 @@ export default function InterviewSessionScreen() {
         </View>
       ) : null}
 
-      {phase === "recording" ? (
+      {phase === "recording" || phase === "stopping" ? (
         <View style={[ui.card, { alignItems: "center", gap: 14, padding: 24 }]}>
           <Text style={[ui.title, { fontFamily: theme.font.mono }]}>{clock(elapsed)}</Text>
           <Text
@@ -318,7 +319,7 @@ export default function InterviewSessionScreen() {
                 ? "Past two minutes. Land it."
                 : "Listening. One to two minutes is about right."}
           </Text>
-          <Button variant="danger" title="Stop" onPress={onStop} />
+          <Button variant="danger" title="Stop" onPress={onStop} loading={phase === "stopping"} />
         </View>
       ) : null}
 

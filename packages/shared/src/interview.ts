@@ -26,6 +26,8 @@ export interface InterviewContext {
   interviewer: InterviewerKind;
   jobDescription: string;
   background: string;
+  // What the candidate noted after an earlier round, when this is a later one.
+  previousRound?: string;
 }
 
 export interface PlannedQuestion {
@@ -190,6 +192,21 @@ export function bestScore(
   return scores.length ? Math.max(...scores) : null;
 }
 
+// The most recent answer to a planned question, for its coaching note.
+export function latestAnswer(
+  event: InterviewEvent,
+  questionId: string,
+): InterviewAnswer | undefined {
+  return allAnswers(event)
+    .filter((a) => a.questionId === questionId && !a.isFollowUp)
+    .pop();
+}
+
+export function practicedOn(event: InterviewEvent, now: Date): boolean {
+  const today = localDate(now);
+  return event.sessions.some((s) => localDate(new Date(s.createdAt)) === today);
+}
+
 export interface Drill {
   kind: "practice" | "rehearsal" | "warmup" | "debrief";
   title: string;
@@ -232,12 +249,13 @@ export function pickDrill(event: InterviewEvent, now: Date): Drill {
     };
   }
   const unseen = scored.filter((x) => x.s === null).length;
+  const done = practicedOn(event, now) ? "You've practiced today. " : "";
   return {
     kind: "practice",
-    title: "Today's drill",
+    title: practicedOn(event, now) ? "Another round" : "Today's drill",
     reason: unseen
-      ? `${unseen} likely question${unseen === 1 ? "" : "s"} you haven't tried yet.`
-      : "Back to the answers that need the most work.",
+      ? `${done}${unseen} likely question${unseen === 1 ? "" : "s"} you haven't tried yet.`
+      : `${done}Back to the answers that need the most work.`,
     questions: byNeed.slice(0, 2).map((x) => x.q),
     followUp: true,
   };

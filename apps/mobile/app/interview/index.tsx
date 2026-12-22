@@ -43,6 +43,9 @@ export default function InterviewListScreen() {
       />
       {upcoming.length ? <Group title="Coming up" events={upcoming} now={now} /> : null}
       {past.length ? <Group title="Past" events={past} now={now} /> : null}
+      <Pressable accessibilityRole="link" onPress={() => router.navigate("/")} style={ui.play}>
+        <Text style={ui.link}>Back to Sona</Text>
+      </Pressable>
     </ScrollView>
   );
 }

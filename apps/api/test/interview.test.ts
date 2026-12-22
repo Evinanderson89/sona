@@ -54,6 +54,11 @@ test("pasted material can't close its tag", async () => {
   assert.equal(lastPrompt.match(/<\/job_description>/g)?.length, 1);
 });
 
+test("notes from the last round reach the plan", async () => {
+  await call("plan", { context: { ...context, previousRound: "They asked about SQL" } });
+  assert.match(lastPrompt, /<previous_round>\nThey asked about SQL/);
+});
+
 test("scores are clamped, follow-up only when asked", async () => {
   reply = { rating, followUp: "And then?", verdict: null };
   const a = await call("answer", { context, question: "q", transcript: "I did it", metrics, wantFollowUp: true });

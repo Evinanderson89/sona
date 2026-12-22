@@ -82,6 +82,14 @@ test("delivery is compared only when both attempts were spoken", () => {
   assert.equal(compareRatings({ ...a, delivery: 5 }, { ...a, delivery: 8 }).length, 4);
 });
 
+test("notices when you've already practiced today", () => {
+  const e = event("2026-12-30", [answer("a", 5)]);
+  e.sessions[0].createdAt = new Date(2026, 11, 21, 12).toISOString();
+  assert.equal(pickDrill(e, NOW).title, "Today's drill");
+  e.sessions[0].createdAt = new Date(2026, 11, 22, 8).toISOString();
+  assert.equal(pickDrill(e, NOW).title, "Another round");
+});
+
 test("home shows the next interview, then a recent one without a debrief", () => {
   const e = (id: string, date: string, done = false): InterviewEvent => ({
     ...event(date), id, ...(done ? { debrief: { outcome: "waiting", notes: "", createdAt: "" } } : {}),
